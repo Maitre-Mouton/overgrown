@@ -519,6 +519,7 @@ int main (int argc, char* argv[])
             }
         };
         savePng (snapshot, "editor.png");
+        savePng (editor->createComponentSnapshot (editor->getLocalBounds(), true, 2.0f), "editor_x2.png"); // for the website
 
         // The other pages.
         for (const auto& [tabName, file] : { std::pair<const char*, const char*> { "nature", "editor_nature.png" }, { "feel", "editor_feel.png" } })
@@ -930,6 +931,7 @@ int main (int argc, char* argv[])
             run (3.0f, 0);
             strike (1); // a bed swap: lightning
             savePng (editor->createComponentSnapshot (editor->getLocalBounds()), "editor_chaos.png");
+            savePng (editor->createComponentSnapshot (editor->getLocalBounds(), true, 2.0f), "editor_chaos_x2.png");
             savePng (garden.createComponentSnapshot (garden.getLocalBounds(), true, 2.0f), "garden_chaos_x2.png");
 
             // Paint cost at 2x, at 100 % with glitches every 1.5 s, and the same garden at 0 % (the budget is ~6 ms a frame).
