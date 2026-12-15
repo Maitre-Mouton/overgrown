@@ -13,3 +13,4 @@ renders/*.wav
 
 # Python bytecode
 __pycache__/
+dist/

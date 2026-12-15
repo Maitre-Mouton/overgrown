@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.22)
 # Must be set before project() to take effect.
 set(CMAKE_OSX_DEPLOYMENT_TARGET "12.0" CACHE STRING "Minimum macOS version")
 
-project(Overgrow VERSION 0.1.0 LANGUAGES C CXX)
+project(Overgrow VERSION 0.1.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -102,19 +102,19 @@ if(OVERGROW_BUILD_STANDALONE)
 endif()
 
 juce_add_plugin(Overgrow
-    COMPANY_NAME "Overgrow"
-    BUNDLE_ID "com.overgrow.plugin"
+    COMPANY_NAME "Overgrown"
+    BUNDLE_ID "com.overgrown.plugin"
     PLUGIN_MANUFACTURER_CODE Ovgr
     PLUGIN_CODE Ogrw
     FORMATS ${OVERGROW_FORMATS}
-    PRODUCT_NAME "Overgrow"
+    PRODUCT_NAME "Overgrown"
     IS_SYNTH FALSE
     NEEDS_MIDI_INPUT FALSE
     NEEDS_MIDI_OUTPUT FALSE
     IS_MIDI_EFFECT FALSE
     EDITOR_WANTS_KEYBOARD_FOCUS FALSE
     MICROPHONE_PERMISSION_ENABLED TRUE
-    MICROPHONE_PERMISSION_TEXT "Overgrow listens to your guitar input."
+    MICROPHONE_PERMISSION_TEXT "Overgrown listens to the sound you play into it."
     VST3_CATEGORIES Fx Reverb
     AU_MAIN_TYPE kAudioUnitType_Effect
     COPY_PLUGIN_AFTER_BUILD ${OVERGROW_COPY_PLUGINS}
@@ -141,7 +141,7 @@ if(APPLE)
     foreach(format IN LISTS OVERGROW_FORMATS)
         add_custom_command(TARGET Overgrow_${format} POST_BUILD
             COMMAND xcrun codesign --force --sign - "$<TARGET_BUNDLE_DIR:Overgrow_${format}>"
-            COMMENT "Ad-hoc signing Overgrow ${format}"
+            COMMENT "Ad-hoc signing Overgrown ${format}"
             VERBATIM)
     endforeach()
 endif()

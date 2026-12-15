@@ -59,10 +59,15 @@ juce::File GeneratorSource::defaultRoot()
     // Same place as generator/setup_generator.sh and overgrow_gen.py.
     // (On macOS JUCE's userApplicationDataDirectory is ~/Library, not ~/Library/Application Support.)
    #if JUCE_MAC
-    return juce::File::getSpecialLocation (juce::File::userHomeDirectory).getChildFile ("Library/Application Support/Overgrow/Generator");
+    const auto base = juce::File::getSpecialLocation (juce::File::userHomeDirectory).getChildFile ("Library/Application Support");
    #else
-    return juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory).getChildFile ("Overgrow/Generator");
+    const auto base = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory);
    #endif
+    // A generator installed before the rename (".../Overgrow/Generator") keeps working: its Python
+    // environment can't be moved, so it stays in use until one exists under the new name.
+    const auto current = base.getChildFile ("Overgrown/Generator");
+    const auto legacy = base.getChildFile ("Overgrow/Generator");
+    return ! current.isDirectory() && legacy.isDirectory() ? legacy : current;
 }
 
 juce::String GeneratorSource::stateName (State state)

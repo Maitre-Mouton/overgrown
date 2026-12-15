@@ -335,7 +335,7 @@ int main (int argc, char* argv[])
     const juce::File outDir (juce::File::getCurrentWorkingDirectory().getChildFile (argv[2]));
     outDir.createDirectory();
 
-    // Keep every test away from the user's real generator (~/Library/Application Support/Overgrow/Generator).
+    // Keep every test away from the user's real generator (~/Library/Application Support/Overgrown/Generator).
     const auto genRoot = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("overgrow_render_test_generator");
     genRoot.deleteRecursively();
     genRoot.createDirectory();
@@ -396,7 +396,15 @@ int main (int argc, char* argv[])
     setParam (*proc, overgrow::params::kCrossfade, 2.0f);
     const auto onsetsBefore = proc->getTelemetry().onsets.load();
     const auto bedChangesBefore = proc->getTelemetry().bedChanges.load();
+    const auto renderStart = std::chrono::steady_clock::now();
     r.render (&guitar, out, guitar.getNumSamples());
+    {
+        // Audio cost: share of one CPU core the plug-in needs to keep up in real time.
+        const double ms = std::chrono::duration<double, std::milli> (std::chrono::steady_clock::now() - renderStart).count();
+        const double audioMs = 1000.0 * guitar.getNumSamples() / kRate;
+        std::printf ("  [info] audio cost at Overgrow 100 %%: %.2f %% of one core (%.1f s of audio in %.0f ms)\n",
+                     100.0 * ms / audioMs, audioMs / 1000.0, ms);
+    }
 
     const auto& t = proc->getTelemetry();
     const auto onsets = t.onsets.load() - onsetsBefore;

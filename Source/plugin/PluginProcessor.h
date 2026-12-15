@@ -40,7 +40,7 @@ public:
     juce::AudioProcessorEditor* createEditor() override;
     bool hasEditor() const override { return true; }
 
-    const juce::String getName() const override { return "Overgrow"; }
+    const juce::String getName() const override { return "Overgrown"; }
     bool acceptsMidi() const override { return false; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
@@ -81,7 +81,7 @@ public:
     /** Message thread. Sets the sound knobs to a factory preset (see Parameters.h), as one host gesture per knob. */
     void applyPreset (int index);
 
-    /** ~/Music/Overgrow/Sounds if it has sounds, else none (the starter kit). */
+    /** ~/Music/Overgrown/Sounds if it has sounds (or ~/Music/Overgrow/Sounds, from before the rename), else none (the starter kit). */
     static juce::File findDefaultSoundFolder();
 
     static constexpr int kMaxChunk = overgrow::OvergrowEngine::kMaxChunk;

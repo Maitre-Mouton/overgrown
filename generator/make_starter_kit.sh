@@ -13,7 +13,9 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(dirname "$HERE")"
 OUT="$REPO/Resources/Starter"
-PY="$HOME/Library/Application Support/Overgrow/Generator/venv/bin/python"
+GEN="$HOME/Library/Application Support/Overgrown/Generator"
+[ -d "$GEN" ] || [ ! -d "$HOME/Library/Application Support/Overgrow/Generator" ] || GEN="$HOME/Library/Application Support/Overgrow/Generator"
+PY="$GEN/venv/bin/python"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 

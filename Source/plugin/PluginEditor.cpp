@@ -414,13 +414,13 @@ OvergrowAudioProcessorEditor::OvergrowAudioProcessorEditor (OvergrowAudioProcess
     addAndMakeVisible (garden);
 
     using namespace overgrow::params;
-    setupKnob (mainKnob, kOvergrow, "Overgrow",
-               "Overgrow: how overgrown your sound gets. Everything grows as you turn it up; 0 % is your dry input, untouched.",
+    setupKnob (mainKnob, kOvergrow, "Overgrown",
+               "Overgrown: how overgrown your sound gets. Everything grows as you turn it up; 0 % is your dry input, untouched.",
                palette::pink, true);
 
     // "Fuck It Up", under the flower: a grumpy little storm cloud.
     {
-        const juce::String help = "Fuck It Up: lets chaos loose on everything Overgrow adds. The knobs drift on their own, and higher up "
+        const juce::String help = "Fuck It Up: lets chaos loose on everything Overgrown adds. The knobs drift on their own, and higher up "
                                   "the garden glitches: stutters, tape stops, filter sweeps, bursts of birds, sudden weather changes. "
                                   "Your knobs stay where you put them, 0 % is exactly your sound, and your dry input is never touched.";
         setupKnob (chaosKnob, kChaos, "fuck it up", help, palette::coral);
@@ -446,10 +446,10 @@ OvergrowAudioProcessorEditor::OvergrowAudioProcessorEditor (OvergrowAudioProcess
     setupKnob (knobs[5], kWhistles, "Whistles", "Whistles: a whistled counter-melody that answers your playing, always in your key. 0 % = off.", palette::lilac);
     setupKnob (knobs[6], kTune, "Tune", "Tune: the nature hits ring briefly at the notes you play instead of a plain click. Body picks what they ring like.", palette::peach);
     setupKnob (knobs[7], kBody, "Body", "Body: what the Tune ring is made of. Kalimba (bright tine), Marimba (warm wooden bar), Glass (shimmery bell), Pure (plain tone).", palette::pink);
-    setupKnob (knobs[8], kWear, "Wear", "Wear: worn-tape character on everything Overgrow adds: gentle wobble, lo-fi grit, soft dropouts. Your dry sound stays clean.", palette::bark.brighter (0.3f));
+    setupKnob (knobs[8], kWear, "Wear", "Wear: worn-tape character on everything Overgrown adds: gentle wobble, lo-fi grit, soft dropouts. Your dry sound stays clean.", palette::bark.brighter (0.3f));
     setupKnob (knobs[9], kSpace, "Reverb", "Reverb: the soft, misty space around the textures. It dips when you play and blooms back in the gaps.", palette::sky);
     setupKnob (knobs[10], kGuitarSpace, "Input Verb", "Input Reverb: how much of your own sound (the input itself) goes into the reverb. The dry input is never changed.", palette::mint);
-    setupKnob (knobs[11], kTextureLevel, "Volume", "Texture Level: overall volume of everything Overgrow adds.", palette::butter);
+    setupKnob (knobs[11], kTextureLevel, "Volume", "Texture Level: overall volume of everything Overgrown adds.", palette::butter);
 
     // nature: one EQ for all the nature sounds, then the field recordings
     setupKnob (knobs[12], kEqLowCut, "Low Cut", "Low Cut: removes the rumble below this frequency from all the nature sounds. Off = full range. Your input is not affected.", palette::sky);
@@ -478,9 +478,9 @@ OvergrowAudioProcessorEditor::OvergrowAudioProcessorEditor (OvergrowAudioProcess
         tab->setRadioGroupId (1);
         addAndMakeVisible (*tab);
     }
-    soundTab.setTooltip ("sound: what Overgrow adds to your sound and how it sounds.");
+    soundTab.setTooltip ("sound: what Overgrown adds to your sound and how it sounds.");
     natureTab.setTooltip ("nature: tone of the nature sounds (EQ) and how often the field recordings change.");
-    feelTab.setTooltip ("feel: how Overgrow reacts to your playing.");
+    feelTab.setTooltip ("feel: how Overgrown reacts to your playing.");
     soundTab.onClick = [this] { if (soundTab.getToggleState()) showPage (0); };
     natureTab.onClick = [this] { if (natureTab.getToggleState()) showPage (1); };
     feelTab.onClick = [this] { if (feelTab.getToggleState()) showPage (2); };
@@ -501,7 +501,7 @@ OvergrowAudioProcessorEditor::OvergrowAudioProcessorEditor (OvergrowAudioProcess
 
     aiButton.setTooltip ("AI sounds: while you play, Stable Audio Open (running on this computer) keeps making new nature sounds: "
                          "field recordings, little hits and wildlife calls. Each new sound is used a few times, then a fresher one takes its place, "
-                         "so Overgrow never repeats itself. It pauses when you stop and keeps a few sounds ready for next time.");
+                         "so Overgrown never repeats itself. It pauses when you stop and keeps a few sounds ready for next time.");
     aiAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (audioProcessor.getParameters(), kAiSounds, aiButton);
     addAndMakeVisible (aiButton);
 
@@ -514,7 +514,7 @@ OvergrowAudioProcessorEditor::OvergrowAudioProcessorEditor (OvergrowAudioProcess
         addAndMakeVisible (*label);
     }
     aiLabel.setJustificationType (juce::Justification::centredRight);
-    harmonyLabel.setTooltip ("The key Overgrow hears you playing in: the whistles, the tuned hits and the birds stay in it. Day in a major key, dusk in a minor one.");
+    harmonyLabel.setTooltip ("The key Overgrown hears you playing in: the whistles, the tuned hits and the birds stay in it. Day in a major key, dusk in a minor one.");
     nowLabel.setTooltip ("What is growing right now: the two field recordings, and the last creature that called.");
 
     folderButton.onClick = [this] { chooseFolder(); };
@@ -526,7 +526,7 @@ OvergrowAudioProcessorEditor::OvergrowAudioProcessorEditor (OvergrowAudioProcess
     };
     folderButton.setTooltip ("Choose a folder of your own sounds, with 'oneshots' (hits), 'beds' (field recordings) and/or 'calls' (wildlife) inside.");
     reloadButton.setTooltip ("Reload: rescan the folder and pick a fresh selection of sounds (and wake the AI generator).");
-    starterButton.setTooltip ("Starter kit: the sounds built into Overgrow. With AI sounds on, fresh Stable Audio sounds replace them as they arrive.");
+    starterButton.setTooltip ("Starter kit: the sounds built into Overgrown. With AI sounds on, fresh Stable Audio sounds replace them as they arrive.");
     for (auto* b : { &folderButton, &reloadButton, &starterButton })
         addAndMakeVisible (*b);
 
@@ -809,7 +809,7 @@ void OvergrowAudioProcessorEditor::renderBackground (float scale)
     // Title, with a sprout over the first "o".
     g.setColour (palette::ink);
     g.setFont (hand (40.0f, true));
-    g.drawText ("Overgrow", kMargin + 4, 6, 260, 46, juce::Justification::centredLeft);
+    g.drawText ("Overgrown", kMargin + 4, 6, 260, 46, juce::Justification::centredLeft);
     {
         const juce::Point<float> base (static_cast<float> (kMargin) + 18.0f, 20.0f);
         juce::Path stem;
@@ -1112,7 +1112,7 @@ void OvergrowAudioProcessorEditor::refreshStatus()
 
 void OvergrowAudioProcessorEditor::chooseFolder()
 {
-    chooser = std::make_unique<juce::FileChooser> ("Choose an Overgrow sound folder (with 'oneshots', 'beds' and/or 'calls' inside)",
+    chooser = std::make_unique<juce::FileChooser> ("Choose an Overgrown sound folder (with 'oneshots', 'beds' and/or 'calls' inside)",
                                                    audioProcessor.getSoundFolder());
 
     chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectDirectories,

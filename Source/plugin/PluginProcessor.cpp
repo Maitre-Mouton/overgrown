@@ -375,8 +375,14 @@ void OvergrowAudioProcessor::applyPreset (int index)
 
 juce::File OvergrowAudioProcessor::findDefaultSoundFolder()
 {
-    const auto music = juce::File::getSpecialLocation (juce::File::userMusicDirectory).getChildFile ("Overgrow/Sounds");
-    return overgrow::FolderSoundSource::looksLikeSoundFolder (music) ? music : juce::File();
+    const auto music = juce::File::getSpecialLocation (juce::File::userMusicDirectory);
+    for (const auto* name : { "Overgrown/Sounds", "Overgrow/Sounds" }) // the second is the folder from before the rename
+    {
+        const auto folder = music.getChildFile (name);
+        if (overgrow::FolderSoundSource::looksLikeSoundFolder (folder))
+            return folder;
+    }
+    return {};
 }
 
 //==============================================================================

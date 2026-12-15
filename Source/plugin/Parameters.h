@@ -94,7 +94,7 @@ inline juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
 
     juce::AudioProcessorValueTreeState::ParameterLayout layout;
 
-    layout.add (amount (kOvergrow, 1, "Overgrow", 0.5f));
+    layout.add (amount (kOvergrow, 1, "Overgrown", 0.5f));
     layout.add (amount (kChaos, 8, "Fuck It Up", 0.0f));
 
     // Layers
@@ -164,7 +164,7 @@ inline const std::vector<Preset>& presets()
         //  name                overgrow pad   nature swells grains whistl tune  wear  reverb guitar wildlife chaos
         { "Default",            0.50f, 0.70f, 0.50f, 0.50f, 0.40f, 0.50f, 0.50f, 0.25f, 0.50f, 0.10f, 0.50f, 0.00f },
         { "Gentle Garden",      0.35f, 0.55f, 0.45f, 0.35f, 0.25f, 0.20f, 0.40f, 0.15f, 0.40f, 0.08f, 0.35f, 0.00f },
-        { "Overgrown",          0.80f, 0.80f, 0.65f, 0.70f, 0.60f, 0.55f, 0.60f, 0.30f, 0.60f, 0.15f, 0.70f, 0.00f },
+        { "Jungle",             0.80f, 0.80f, 0.65f, 0.70f, 0.60f, 0.55f, 0.60f, 0.30f, 0.60f, 0.15f, 0.70f, 0.00f },
         { "Nature Walk",        0.60f, 0.35f, 0.85f, 0.30f, 0.20f, 0.00f, 0.35f, 0.15f, 0.45f, 0.05f, 0.80f, 0.00f },
         { "Whistling Forest",   0.65f, 0.50f, 0.65f, 0.40f, 0.35f, 0.90f, 0.60f, 0.30f, 0.55f, 0.10f, 0.60f, 0.00f },
         { "Grain Cloud",        0.60f, 0.45f, 0.40f, 0.50f, 0.85f, 0.30f, 0.40f, 0.35f, 0.55f, 0.10f, 0.30f, 0.00f },

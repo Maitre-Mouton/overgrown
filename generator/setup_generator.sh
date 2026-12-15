@@ -1,6 +1,6 @@
 #!/bin/bash
-# Installs Overgrow's local sound generator (Stable Audio Open Small via stable-audio-tools)
-# into ~/Library/Application Support/Overgrow/Generator. Safe to run again.
+# Installs Overgrown's local sound generator (Stable Audio Open Small via stable-audio-tools)
+# into ~/Library/Application Support/Overgrown/Generator. Safe to run again.
 #
 #   generator/setup_generator.sh            create the Python env and install the code
 #   generator/setup_generator.sh --model    also download the model (needs a Hugging Face login
@@ -8,7 +8,11 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
-ROOT="$HOME/Library/Application Support/Overgrow/Generator"
+ROOT="$HOME/Library/Application Support/Overgrown/Generator"
+# A generator installed before the rename keeps its folder: a Python environment can't be moved.
+if [ ! -d "$ROOT" ] && [ -d "$HOME/Library/Application Support/Overgrow/Generator" ]; then
+    ROOT="$HOME/Library/Application Support/Overgrow/Generator"
+fi
 VENV="$ROOT/venv"
 mkdir -p "$ROOT"
 
@@ -33,7 +37,8 @@ cp "$HERE/overgrow_gen.py" "$ROOT/overgrow_gen.py"
 echo "Generator environment ready in $ROOT"
 
 if [ "${1:-}" = "--model" ]; then
-    "$VENV/bin/python" - <<'PY'
+    OVERGROWN_ROOT="$ROOT" "$VENV/bin/python" - <<'PY'
+import os
 from huggingface_hub import snapshot_download
 from huggingface_hub.errors import GatedRepoError, RepositoryNotFoundError
 try:
@@ -42,7 +47,7 @@ try:
 except (GatedRepoError, RepositoryNotFoundError) as e:
     raise SystemExit(
         "The model is gated: open https://huggingface.co/stabilityai/stable-audio-open-small, accept the license,\n"
-        "then log in with:  \"$HOME/Library/Application Support/Overgrow/Generator/venv/bin/hf\" auth login\n"
+        "then log in with:  \"" + os.environ["OVERGROWN_ROOT"] + "/venv/bin/hf\" auth login\n"
         f"({type(e).__name__})")
 PY
     # Loads the model once (this also fetches its T5 text encoder) and times a batch of each kind.

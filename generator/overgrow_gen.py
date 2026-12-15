@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Overgrow's local sound generator.
+Overgrown's local sound generator.
 
 Keeps a "pantry" of fresh nature sounds made on this machine with Stable Audio
 Open Small (stabilityai/stable-audio-open-small), so the plugin never has to
@@ -10,7 +10,7 @@ quits by itself after a few idle minutes. Sounds left in the pantry survive,
 so the next session starts with fresh material straight away.
 
 Everything goes through files under --root (default
-~/Library/Application Support/Overgrow/Generator):
+~/Library/Application Support/Overgrown/Generator):
 
   demand/<instance>.json  written by each plugin instance every few seconds while
                           it is being played:
@@ -52,7 +52,15 @@ from pathlib import Path
 
 import numpy as np
 
-DEFAULT_ROOT = Path.home() / "Library" / "Application Support" / "Overgrow" / "Generator"
+def _default_root():
+    """~/Library/Application Support/Overgrown/Generator, or the folder from before the rename
+    (.../Overgrow/Generator) if only that one exists: a Python environment can't be moved."""
+    base = Path.home() / "Library" / "Application Support"
+    current, legacy = base / "Overgrown" / "Generator", base / "Overgrow" / "Generator"
+    return legacy if legacy.is_dir() and not current.is_dir() else current
+
+
+DEFAULT_ROOT = _default_root()
 MODEL_ID = "stabilityai/stable-audio-open-small"
 POOLS = ("oneshots", "beds", "calls")
 
