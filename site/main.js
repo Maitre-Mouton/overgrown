@@ -57,3 +57,89 @@ function setChaos(on) {
 // Preload the wild screenshot so the swap is instant.
 new Image().src = "img/editor_chaos.jpg";
 toggle.addEventListener("click", () => setChaos(!document.body.classList.contains("chaos")));
+
+// ---- Buying: every "buy" button opens the edition chooser over the blurred page. ----
+// Checkout links (Lemon Squeezy or other). While one is empty, its button says "coming soon".
+const CHECKOUT = {
+  overgrown: "",
+  generative: "",
+};
+
+const chooser = document.getElementById("buy");
+const videos = [];
+
+function openChooser() {
+  if (chooser.open) return;
+  stopCurrent();
+  chooser.showModal();
+  history.replaceState(null, "", "#buy");
+}
+
+function stopVideos() {
+  videos.forEach(({ video, media }) => {
+    video.pause();
+    video.currentTime = 0;
+    media.classList.remove("playing");
+  });
+}
+
+document.querySelectorAll("[data-buy]").forEach((el) =>
+  el.addEventListener("click", (event) => {
+    event.preventDefault();
+    openChooser();
+  }));
+chooser.querySelector("[data-close]").addEventListener("click", () => chooser.close());
+// A click on the empty space around the cards closes it too (Escape as well, built in).
+chooser.addEventListener("click", (event) => { if (event.target === chooser) chooser.close(); });
+chooser.addEventListener("close", () => {
+  stopVideos();
+  if (location.hash === "#buy") history.replaceState(null, "", location.pathname + location.search);
+});
+if (location.hash === "#buy") openChooser();
+
+document.querySelectorAll("[data-checkout]").forEach((button) => {
+  const url = CHECKOUT[button.dataset.checkout];
+  const label = button.querySelector("span");
+  if (url) {
+    button.href = url;
+    label.textContent = "buy " + button.dataset.price;
+  } else {
+    button.removeAttribute("href");
+    button.setAttribute("aria-disabled", "true");
+    label.textContent = "coming soon";
+  }
+});
+
+// ---- Demo videos: hovering a card plays its video (a tap on a phone), with sound when the browser allows. ----
+document.querySelectorAll(".media").forEach((media) => {
+  const src = media.dataset.video;
+  if (!src) return;
+  const video = document.createElement("video");
+  video.src = src;
+  video.loop = true;
+  video.playsInline = true;
+  video.preload = "metadata";
+  video.setAttribute("aria-hidden", "true");
+  media.appendChild(video);
+  media.classList.add("has-video");
+  videos.push({ video, media });
+
+  const card = media.closest(".ed");
+  const play = () => {
+    stopVideos();
+    media.classList.add("playing");
+    video.muted = false;
+    video.play().catch(() => {
+      video.muted = true; // no sound allowed yet: play it silently
+      video.play().catch(() => media.classList.remove("playing"));
+    });
+  };
+  const stop = () => {
+    video.pause();
+    video.currentTime = 0;
+    media.classList.remove("playing");
+  };
+  card.addEventListener("pointerenter", (event) => { if (event.pointerType === "mouse") play(); });
+  card.addEventListener("pointerleave", (event) => { if (event.pointerType === "mouse") stop(); });
+  media.addEventListener("click", () => (media.classList.contains("playing") ? stop() : play()));
+});

@@ -21,7 +21,7 @@
   </filter>
 </svg>
 
-<a class="announce" href="#buy">Overgrown 0.2 beta <span aria-hidden="true">&middot;</span> out now <span aria-hidden="true">&middot;</span> <b>get the demo &rarr;</b></a>
+<a class="announce" href="#buy" data-buy>Overgrown 0.2 beta <span aria-hidden="true">&middot;</span> out now <span aria-hidden="true">&middot;</span> <b>get it &rarr;</b></a>
 
 <header class="top">
   <div class="bar pill">
@@ -37,7 +37,7 @@
       <a href="#listen">listen</a>
       <a href="#inside">what's inside</a>
       <a href="#faq">questions</a>
-      <a class="btn btn-small btn-leaf" href="#buy"><span>buy</span></a>
+      <a class="btn btn-small btn-leaf" href="#buy" data-buy><span>buy</span></a>
     </nav>
   </div>
 </header>
@@ -58,10 +58,9 @@
   <h1>your sound, overgrown.</h1>
   <p class="lead">A plugin that grows rain, birds, rivers and little wooden clicks around whatever you play. In your key.</p>
   <div class="ctas">
-    <a class="btn btn-leaf" href="#buy"><span>buy overgrown &rarr;</span></a>
-    <a class="btn btn-gold" href="#buy"><span>buy generative edition <i aria-hidden="true">&#10022;</i></span></a>
+    <a class="btn btn-leaf btn-big" href="#buy" data-buy><span>buy overgrown &rarr;</span></a>
   </div>
-  <p class="demo-link"><a href="#buy">or download the free demo</a></p>
+  <p class="demo-link"><a href="#buy" data-buy>or try the free demo</a></p>
   <p class="small">Mac &middot; VST3 &amp; AU &middot; beta</p>
 
   <figure class="shot">
@@ -167,41 +166,19 @@
   </div>
 </section>
 
-<section id="buy" class="buy" aria-labelledby="buy-title">
-  <h2 id="buy-title">get overgrown.</h2>
-  <p class="section-lead">Both editions are free while Overgrown is in beta.</p>
-  <div class="two">
-    <article class="card edition">
-      <h3>Overgrown</h3>
-      <p class="tagline">The plugin and its built-in sounds.</p>
-      <p class="price">free <small>during the beta</small></p>
-      <a class="btn btn-leaf btn-wide" href="https://github.com/Maitre-Mouton/overgrown/releases"><span>download the demo</span></a>
-      <ul class="ticks">
-        <li>29 sounds built in: rain, rivers, birds, frogs, little hits</li>
-        <li>Load your own folder of sounds</li>
-        <li>Apple Silicon and Intel</li>
-        <li>20 MB</li>
-      </ul>
-    </article>
-    <article class="card edition edition-gold">
-      <span class="badge">&#10022; infinite sounds</span>
-      <h3>Generative Edition</h3>
-      <p class="tagline">Endless new sounds, made on your Mac.</p>
-      <p class="price">free <small>during the beta</small></p>
-      <a class="btn btn-gold btn-wide" href="https://github.com/Maitre-Mouton/overgrown/releases"><span>download the demo <i aria-hidden="true">&#10022;</i></span></a>
-      <ul class="ticks">
-        <li>Everything in Overgrown</li>
-        <li>Stable Audio Open Small runs on your Mac and keeps making new sounds</li>
-        <li>Works offline. No account, nothing to set up</li>
-        <li>Apple Silicon (M1 and up), 1.2 GB</li>
-      </ul>
-    </article>
-  </div>
-  <p class="small center">Mac only for now. Windows is coming.</p>
+<section class="outro" aria-labelledby="outro-title">
+  <h2 id="outro-title">your sound, overgrown.</h2>
+  <a class="btn btn-leaf btn-big" href="#buy" data-buy><span>buy overgrown &rarr;</span></a>
+  <p class="small">Free demo &middot; Mac &middot; VST3 &amp; AU</p>
 </section>
 
 <section id="faq" class="faq" aria-labelledby="faq-title">
   <h2 id="faq-title">questions.</h2>
+  <details class="card"><summary>What's the difference between the two editions?</summary>
+    <p>Overgrown plays its built-in sounds (or your own). The Generative Edition also runs an AI model on your Mac that keeps
+      making new ones while you play, so you never run out.</p></details>
+  <details class="card"><summary>Is there a free demo?</summary>
+    <p>Yes, for both editions. While Overgrown is in beta, the demo is the full plugin.</p></details>
   <details class="card"><summary>Which DAWs does it work in?</summary>
     <p>Anything that runs VST3 or AU: Ableton, Logic, FL Studio, Bitwig, Reaper, Cubase, GarageBand.</p></details>
   <details class="card"><summary>Does it change my sound?</summary>
@@ -219,6 +196,54 @@
 </section>
 
 </main>
+
+<!-- The edition chooser: opened by every "buy" button (main.js). Prices are here; checkout links are in main.js.
+     Demo videos: put them in site/videos/ and set data-video on each card's .media, e.g. data-video="videos/overgrown.mp4".
+     They play when the card is hovered (tapped on a phone). -->
+<dialog id="buy" class="chooser" aria-labelledby="chooser-title">
+  <button class="close" type="button" aria-label="Close" data-close>&times;</button>
+  <h2 id="chooser-title">pick your edition.</h2>
+  <div class="eds">
+    <article class="ed card">
+      <div class="media" data-video="">
+        <img src="img/editor.jpg" width="920" height="730" alt="The Overgrown plugin window.">
+        <span class="watch" aria-hidden="true">&#9654; demo</span>
+      </div>
+      <div class="ed-body">
+        <h3>Overgrown</h3>
+        <p class="tagline">The plugin and its built-in sounds.</p>
+        <p class="price">&euro;39</p>
+        <a class="btn btn-leaf btn-wide" data-checkout="overgrown" data-price="&euro;39"><span>buy</span></a>
+        <a class="btn btn-wide btn-ghost" href="https://github.com/Maitre-Mouton/overgrown/releases"><span>try the free demo</span></a>
+        <ul class="ticks">
+          <li>29 sounds built in: rain, rivers, birds, frogs, little hits</li>
+          <li>Load your own folder of sounds</li>
+          <li>Apple Silicon and Intel, 20 MB</li>
+        </ul>
+      </div>
+    </article>
+    <article class="ed card edition-gold">
+      <span class="badge">&#10022; infinite sounds</span>
+      <div class="media" data-video="">
+        <img src="img/editor.jpg" width="920" height="730" alt="The Overgrown Generative Edition plugin window.">
+        <span class="watch" aria-hidden="true">&#9654; demo</span>
+      </div>
+      <div class="ed-body">
+        <h3>Generative Edition</h3>
+        <p class="tagline">Endless new sounds, made on your Mac.</p>
+        <p class="price">&euro;69</p>
+        <a class="btn btn-gold btn-wide" data-checkout="generative" data-price="&euro;69"><span>buy</span></a>
+        <a class="btn btn-wide btn-ghost" href="https://github.com/Maitre-Mouton/overgrown/releases"><span>try the free demo</span></a>
+        <ul class="ticks">
+          <li>Everything in Overgrown</li>
+          <li>Stable Audio Open Small runs on your Mac and keeps making new sounds, offline</li>
+          <li>Apple Silicon (M1 and up), 1.2 GB</li>
+        </ul>
+      </div>
+    </article>
+  </div>
+  <p class="small center">macOS 12 or later &middot; VST3 &amp; AU &middot; Windows is coming</p>
+</dialog>
 
 <footer class="foot">
   <p>made by Jade &middot; <a href="https://github.com/Maitre-Mouton/overgrown">GitHub</a></p>
