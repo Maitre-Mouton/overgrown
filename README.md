@@ -6,7 +6,7 @@
 
 - **Overgrown** (about 20 MB): VST3 + AU, Apple Silicon and Intel. Plays its
   built-in kit and your own sounds.
-- **Overgrown Generative** (about 1.2 GB): the same, plus AI sounds built in:
+- **Overgrown Generative Edition** (about 1.2 GB): the same, plus AI sounds built in:
   Python and the Stable Audio Open Small model, offline, nothing else to
   install. AI sounds need Apple Silicon (M1 or later).
 
@@ -231,7 +231,7 @@ model.
   downloaded, or **AI sounds** is off, Overgrown plays the starter kit or your
   folder. The AI status line says which.
 
-**Installing it.** The easy way is the **Overgrown Generative** installer in
+**Installing it.** The easy way is the **Overgrown Generative Edition** installer in
 [Releases](https://github.com/Maitre-Mouton/overgrown/releases). It puts a
 self-contained runtime in `/Library/Application Support/Overgrown/Runtime`
 (or the same folder in your home Library):

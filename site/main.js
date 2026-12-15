@@ -41,7 +41,7 @@ let boil = null;
 function setChaos(on) {
   document.body.classList.toggle("chaos", on);
   toggle.setAttribute("aria-pressed", String(on));
-  toggle.textContent = on ? "calm down" : "fuck it up";
+  toggle.querySelector("span").textContent = on ? "ok, calm down" : "fuck it up";
   shot.src = on ? "img/editor_chaos.jpg" : "img/editor.jpg";
   map.setAttribute("scale", on ? "9" : "3.5");
   clearInterval(boil);

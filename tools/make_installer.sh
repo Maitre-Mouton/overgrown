@@ -2,7 +2,7 @@
 # Builds the Mac installers, as disk images holding an installer package and a short read-me:
 #
 #   dist/Overgrown-<version>-beta-mac.dmg              the VST3 and the AU (Apple Silicon + Intel)
-#   dist/Overgrown-Generative-<version>-beta-mac.dmg   the same plus the AI runtime (Python + the
+#   dist/Overgrown-Generative-Edition-<version>-beta-mac.dmg   the same plus the AI runtime (Python + the
 #                                                      Stable Audio model, Apple Silicon only), so
 #                                                      AI sounds work with nothing else to install
 #
@@ -25,8 +25,8 @@ BUILD="${1:-$REPO/build-release}"
 ART="$BUILD/Overgrow_artefacts/Release"
 VERSION="$(sed -n 's/^project(Overgrow VERSION \([0-9.]*\).*/\1/p' "$REPO/CMakeLists.txt")"
 if [ -n "$RUNTIME" ]; then
-    NAME="Overgrown-Generative-$VERSION-beta-mac"
-    TITLE="Overgrown Generative $VERSION beta"
+    NAME="Overgrown-Generative-Edition-$VERSION-beta-mac"
+    TITLE="Overgrown Generative Edition $VERSION beta"
 else
     NAME="Overgrown-$VERSION-beta-mac"
     TITLE="Overgrown $VERSION beta"
@@ -125,7 +125,7 @@ Apple Silicon Mac (M1 or later); on an Intel Mac, Overgrown plays its built-in s
 <p>The next screen shows the model's license (Stability AI Community License).</p>"
 else
     AI_WELCOME="<p>Overgrown plays straight away with a built-in kit of sounds made with Stable Audio Open Small.
-For AI sounds generated live on your Mac, install <b>Overgrown Generative</b> instead.</p>"
+For AI sounds generated live on your Mac, install the <b>Overgrown Generative Edition</b> instead.</p>"
 fi
 
 cat > "$WORK/res/welcome.html" <<HTML
@@ -194,7 +194,7 @@ your home Library)."
 else
     AI_README="AI SOUNDS
 Overgrown plays straight away with a built-in kit of sounds made with Stable Audio Open Small.
-For AI sounds generated live on your Mac, get Overgrown Generative (Apple Silicon):
+For AI sounds generated live on your Mac, get the Overgrown Generative Edition (Apple Silicon):
 https://github.com/Maitre-Mouton/overgrown/releases"
     AI_UNINSTALL=""
 fi

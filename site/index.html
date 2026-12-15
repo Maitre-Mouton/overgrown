@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Overgrown: a little garden grows around your sound</title>
-<meta name="description" content="Overgrown is an audio effect (VST3 and AU for macOS) that grows a living soundscape of rain, rivers, birds and little wooden hits around anything you play, always in your key.">
+<title>Overgrown: your sound, overgrown.</title>
+<meta name="description" content="Overgrown is a plugin that grows rain, birds, rivers and little wooden clicks around whatever you play, in your key. VST3 and AU for Mac.">
 <meta property="og:title" content="Overgrown">
-<meta property="og:description" content="A little garden grows around your sound. VST3 and AU for macOS, free while in beta.">
+<meta property="og:description" content="your sound, overgrown. A VST3 and AU plugin for Mac.">
 <meta property="og:image" content="img/editor.jpg">
 <link rel="icon" href="img/sprout.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
@@ -21,21 +21,25 @@
   </filter>
 </svg>
 
+<a class="announce" href="#buy">Overgrown 0.2 beta <span aria-hidden="true">&middot;</span> out now <span aria-hidden="true">&middot;</span> <b>get the demo &rarr;</b></a>
+
 <header class="top">
-  <a class="logo" href="#top" aria-label="Overgrown, back to the top">
-    <svg viewBox="0 0 40 40" class="sprout" aria-hidden="true">
-      <path d="M20 37 C20 30 20 24 20 17" class="ink"/>
-      <path d="M20 22 C13 22 8 17 8 10 C15 10 20 15 20 22 Z" class="leaf"/>
-      <path d="M20 17 C20 10 25 5 32 5 C32 12 27 17 20 17 Z" class="leaf"/>
-    </svg>
-    <span>Overgrown</span>
-  </a>
-  <nav>
-    <a href="#listen">hear it</a>
-    <a href="#editions">editions</a>
-    <a href="#faq">questions</a>
-    <a class="btn btn-small btn-leaf" href="#download">download</a>
-  </nav>
+  <div class="bar pill">
+    <a class="logo" href="#top" aria-label="Overgrown, back to the top">
+      <svg viewBox="0 0 40 40" class="sprout" aria-hidden="true">
+        <path d="M20 37 C20 30 20 24 20 17" class="ink"/>
+        <path d="M20 22 C13 22 8 17 8 10 C15 10 20 15 20 22 Z" class="leaf"/>
+        <path d="M20 17 C20 10 25 5 32 5 C32 12 27 17 20 17 Z" class="leaf"/>
+      </svg>
+      <span>Overgrown</span>
+    </a>
+    <nav>
+      <a href="#listen">listen</a>
+      <a href="#inside">what's inside</a>
+      <a href="#faq">questions</a>
+      <a class="btn btn-small btn-leaf" href="#buy"><span>buy</span></a>
+    </nav>
+  </div>
 </header>
 
 <main id="top">
@@ -51,105 +55,101 @@
     </svg>
   </div>
 
-  <div class="hero-text">
-    <p class="kicker">an audio effect for VST3 &amp; AU</p>
-    <h1>A little garden grows around your sound.</h1>
-    <p class="lead">Put Overgrown on any track: guitar, voice, synth, keys. Turn up the big flower and play.
-      It listens to your key and how you play, and grows a living world around you: rain, rivers,
-      birdsong and little wooden hits, always in tune, never the same twice.</p>
-    <div class="ctas">
-      <a class="btn btn-leaf" href="#download">Download the free beta</a>
-      <a class="btn" href="#listen">Hear the garden</a>
-    </div>
-    <p class="small">Free while it's in beta &middot; macOS 12 or later &middot; Apple Silicon &amp; Intel</p>
+  <h1>your sound, overgrown.</h1>
+  <p class="lead">A plugin that grows rain, birds, rivers and little wooden clicks around whatever you play. In your key.</p>
+  <div class="ctas">
+    <a class="btn btn-leaf" href="#buy"><span>buy overgrown &rarr;</span></a>
+    <a class="btn btn-gold" href="#buy"><span>buy generative edition <i aria-hidden="true">&#10022;</i></span></a>
   </div>
+  <p class="demo-link"><a href="#buy">or download the free demo</a></p>
+  <p class="small">Mac &middot; VST3 &amp; AU &middot; beta</p>
 
   <figure class="shot">
     <span class="tape tape-pink" aria-hidden="true"></span>
     <span class="tape tape-butter" aria-hidden="true"></span>
     <img id="shot" src="img/editor.jpg" width="920" height="730"
-         alt="The Overgrown plugin window: a hand-drawn garden with a tree, a pond and a smiling sun above a big flower-shaped knob and two rows of pastel knobs.">
+         alt="The Overgrown plugin: a hand-drawn garden with a tree, a pond and a smiling sun, over a big flower-shaped knob and two rows of pastel knobs.">
   </figure>
 </section>
 
+<section id="listen" class="listen" aria-labelledby="listen-title">
+  <h2 id="listen-title">listen.</h2>
+  <p class="section-lead">A few sounds from the built-in kit. Click one.</p>
+  <ul class="garden">
+    <li><button class="critter" data-sound="sounds/a-calm-river-flowing.m4a" aria-label="Play: river">
+      <svg viewBox="0 0 100 80" aria-hidden="true"><ellipse cx="50" cy="48" rx="42" ry="22" class="water"/><path d="M22 46 C30 40 36 52 44 46 C52 40 58 52 66 46 C72 42 76 46 80 46 M30 56 C38 51 44 61 52 56 C60 51 66 59 72 56" class="ink"/></svg>
+      <span>river</span></button></li>
+    <li><button class="critter" data-sound="sounds/soft-rain-on-a-tent-roof.m4a" aria-label="Play: rain on a tent">
+      <svg viewBox="0 0 100 80" aria-hidden="true"><path d="M22 40 C10 40 10 24 24 24 C24 10 44 8 50 20 C56 6 80 10 78 26 C92 24 94 40 80 40 Z" class="cloudfill"/><path d="M30 50 l-4 10 M50 50 l-4 12 M70 50 l-4 10 M40 62 l-3 8 M60 62 l-3 8" class="ink rain"/></svg>
+      <span>rain on a tent</span></button></li>
+    <li><button class="critter" data-sound="sounds/bees-humming-around-flowers-in-a-garden.m4a" aria-label="Play: bees">
+      <svg viewBox="0 0 100 80" aria-hidden="true"><ellipse cx="38" cy="30" rx="12" ry="9" class="wing"/><ellipse cx="54" cy="28" rx="12" ry="9" class="wing"/><ellipse cx="50" cy="50" rx="24" ry="16" class="butter"/><path d="M42 36 C38 44 38 56 42 64 M54 35 C50 44 50 56 54 65" class="ink"/><circle cx="66" cy="46" r="2" class="dot"/><path d="M26 50 l-8 2" class="ink"/></svg>
+      <span>bees</span></button></li>
+    <li><button class="critter" data-sound="sounds/goldfinch-twittering.m4a" aria-label="Play: goldfinch">
+      <svg viewBox="0 0 100 80" aria-hidden="true"><path d="M26 50 C26 30 46 24 60 32 C70 26 80 30 82 34 L72 38 C74 56 58 66 44 64 C34 62 26 58 26 50 Z" class="butter"/><path d="M40 46 C48 40 58 44 60 50 C52 54 44 52 40 46 Z" class="lilac"/><circle cx="66" cy="34" r="2.2" class="dot"/><path d="M44 64 l-2 8 M54 63 l0 8" class="ink"/></svg>
+      <span>goldfinch</span></button></li>
+    <li><button class="critter" data-sound="sounds/single-tree-frog-croaking.m4a" aria-label="Play: tree frog">
+      <svg viewBox="0 0 100 80" aria-hidden="true"><path d="M20 62 C18 42 32 34 50 34 C68 34 82 42 80 62 Z" class="leafy"/><circle cx="36" cy="32" r="9" class="leafy"/><circle cx="64" cy="32" r="9" class="leafy"/><circle cx="36" cy="32" r="3" class="dot"/><circle cx="64" cy="32" r="3" class="dot"/><path d="M38 50 C44 55 56 55 62 50" class="ink"/><circle cx="30" cy="48" r="3.5" class="blush"/><circle cx="70" cy="48" r="3.5" class="blush"/></svg>
+      <span>tree frog</span></button></li>
+    <li><button class="critter" data-sound="sounds/small-owl-calling.m4a" aria-label="Play: owl">
+      <svg viewBox="0 0 100 80" aria-hidden="true"><path d="M30 70 C24 50 26 22 34 14 L40 22 C46 19 54 19 60 22 L66 14 C74 22 76 50 70 70 Z" class="bark"/><circle cx="42" cy="36" r="9" class="paperfill"/><circle cx="58" cy="36" r="9" class="paperfill"/><circle cx="42" cy="36" r="3.5" class="dot"/><circle cx="58" cy="36" r="3.5" class="dot"/><path d="M47 46 L50 52 L53 46 Z" class="peach"/><path d="M40 58 C44 62 48 58 50 62 C52 58 56 62 60 58" class="ink"/></svg>
+      <span>owl</span></button></li>
+    <li><button class="critter" data-sound="sounds/raindrop-hitting-a-large-leaf.m4a" aria-label="Play: raindrop on a leaf">
+      <svg viewBox="0 0 100 80" aria-hidden="true"><path d="M14 66 C24 36 56 26 86 34 C78 62 46 74 14 66 Z" class="leafy"/><path d="M14 66 C38 56 60 46 86 34" class="ink"/><path d="M58 8 C64 18 68 24 68 30 C68 36 62 40 58 40 C54 40 48 36 48 30 C48 24 52 18 58 8 Z" class="water"/></svg>
+      <span>raindrop on a leaf</span></button></li>
+    <li><button class="critter" data-sound="sounds/pebble-dropped-into-a-shallow-stream.m4a" aria-label="Play: pebble in a stream">
+      <svg viewBox="0 0 100 80" aria-hidden="true"><ellipse cx="50" cy="56" rx="40" ry="14" class="water"/><ellipse cx="50" cy="56" rx="20" ry="6" class="ink nofill"/><ellipse cx="50" cy="56" rx="30" ry="10" class="ink nofill faint"/><ellipse cx="50" cy="24" rx="12" ry="9" class="stone"/></svg>
+      <span>pebble in a stream</span></button></li>
+  </ul>
+</section>
+
 <section class="how" aria-labelledby="how-title">
-  <h2 id="how-title">How it works</h2>
+  <h2 id="how-title">how it works.</h2>
   <ol class="steps">
     <li class="card">
       <span class="num">1</span>
-      <h3>Put it on a track</h3>
-      <p>Any instrument or voice. Your sound passes through as it is: Overgrown grows its own layer around it.</p>
+      <h3>put it on a track</h3>
+      <p>Guitar, vocals, keys, synth, whatever.</p>
     </li>
     <li class="card">
       <span class="num">2</span>
-      <h3>Turn the big flower up</h3>
-      <p>One knob does it all. A little turn gives a breeze and a few birds; all the way up, a whole jungle.</p>
+      <h3>turn up the flower</h3>
+      <p>It's the big knob. A bit gives you a breeze. All the way gives you a jungle.</p>
     </li>
     <li class="card">
       <span class="num">3</span>
-      <h3>Play</h3>
-      <p>It hears your key and your dynamics. Play softly and the garden whispers; dig in and it blooms.</p>
+      <h3>play</h3>
+      <p>It follows your key and how hard you play.</p>
     </li>
   </ol>
 </section>
 
-<section id="listen" class="listen" aria-labelledby="listen-title">
-  <h2 id="listen-title">The sound garden</h2>
-  <p class="section-lead">A few sounds from the built-in kit. Tap one to hear it; in the plugin they're tuned to your key and woven around what you play.</p>
-  <ul class="garden">
-    <li><button class="critter" data-sound="sounds/a-calm-river-flowing.m4a" aria-label="Play: a calm river">
-      <svg viewBox="0 0 100 80" aria-hidden="true"><ellipse cx="50" cy="48" rx="42" ry="22" class="water"/><path d="M22 46 C30 40 36 52 44 46 C52 40 58 52 66 46 C72 42 76 46 80 46 M30 56 C38 51 44 61 52 56 C60 51 66 59 72 56" class="ink"/></svg>
-      <span>a calm river</span></button></li>
-    <li><button class="critter" data-sound="sounds/soft-rain-on-a-tent-roof.m4a" aria-label="Play: soft rain on a tent">
-      <svg viewBox="0 0 100 80" aria-hidden="true"><path d="M22 40 C10 40 10 24 24 24 C24 10 44 8 50 20 C56 6 80 10 78 26 C92 24 94 40 80 40 Z" class="cloudfill"/><path d="M30 50 l-4 10 M50 50 l-4 12 M70 50 l-4 10 M40 62 l-3 8 M60 62 l-3 8" class="ink rain"/></svg>
-      <span>rain on a tent</span></button></li>
-    <li><button class="critter" data-sound="sounds/bees-humming-around-flowers-in-a-garden.m4a" aria-label="Play: bees in the flowers">
-      <svg viewBox="0 0 100 80" aria-hidden="true"><ellipse cx="38" cy="30" rx="12" ry="9" class="wing"/><ellipse cx="54" cy="28" rx="12" ry="9" class="wing"/><ellipse cx="50" cy="50" rx="24" ry="16" class="butter"/><path d="M42 36 C38 44 38 56 42 64 M54 35 C50 44 50 56 54 65" class="ink"/><circle cx="66" cy="46" r="2" class="dot"/><path d="M26 50 l-8 2" class="ink"/></svg>
-      <span>bees in the flowers</span></button></li>
-    <li><button class="critter" data-sound="sounds/goldfinch-twittering.m4a" aria-label="Play: a goldfinch">
-      <svg viewBox="0 0 100 80" aria-hidden="true"><path d="M26 50 C26 30 46 24 60 32 C70 26 80 30 82 34 L72 38 C74 56 58 66 44 64 C34 62 26 58 26 50 Z" class="butter"/><path d="M40 46 C48 40 58 44 60 50 C52 54 44 52 40 46 Z" class="lilac"/><circle cx="66" cy="34" r="2.2" class="dot"/><path d="M44 64 l-2 8 M54 63 l0 8" class="ink"/></svg>
-      <span>a goldfinch</span></button></li>
-    <li><button class="critter" data-sound="sounds/single-tree-frog-croaking.m4a" aria-label="Play: a tree frog">
-      <svg viewBox="0 0 100 80" aria-hidden="true"><path d="M20 62 C18 42 32 34 50 34 C68 34 82 42 80 62 Z" class="leafy"/><circle cx="36" cy="32" r="9" class="leafy"/><circle cx="64" cy="32" r="9" class="leafy"/><circle cx="36" cy="32" r="3" class="dot"/><circle cx="64" cy="32" r="3" class="dot"/><path d="M38 50 C44 55 56 55 62 50" class="ink"/><circle cx="30" cy="48" r="3.5" class="blush"/><circle cx="70" cy="48" r="3.5" class="blush"/></svg>
-      <span>a tree frog</span></button></li>
-    <li><button class="critter" data-sound="sounds/small-owl-calling.m4a" aria-label="Play: a little owl">
-      <svg viewBox="0 0 100 80" aria-hidden="true"><path d="M30 70 C24 50 26 22 34 14 L40 22 C46 19 54 19 60 22 L66 14 C74 22 76 50 70 70 Z" class="bark"/><circle cx="42" cy="36" r="9" class="paperfill"/><circle cx="58" cy="36" r="9" class="paperfill"/><circle cx="42" cy="36" r="3.5" class="dot"/><circle cx="58" cy="36" r="3.5" class="dot"/><path d="M47 46 L50 52 L53 46 Z" class="peach"/><path d="M40 58 C44 62 48 58 50 62 C52 58 56 62 60 58" class="ink"/></svg>
-      <span>a little owl</span></button></li>
-    <li><button class="critter" data-sound="sounds/raindrop-hitting-a-large-leaf.m4a" aria-label="Play: a raindrop on a leaf">
-      <svg viewBox="0 0 100 80" aria-hidden="true"><path d="M14 66 C24 36 56 26 86 34 C78 62 46 74 14 66 Z" class="leafy"/><path d="M14 66 C38 56 60 46 86 34" class="ink"/><path d="M58 8 C64 18 68 24 68 30 C68 36 62 40 58 40 C54 40 48 36 48 30 C48 24 52 18 58 8 Z" class="water"/></svg>
-      <span>a raindrop on a leaf</span></button></li>
-    <li><button class="critter" data-sound="sounds/pebble-dropped-into-a-shallow-stream.m4a" aria-label="Play: a pebble in a stream">
-      <svg viewBox="0 0 100 80" aria-hidden="true"><ellipse cx="50" cy="56" rx="40" ry="14" class="water"/><ellipse cx="50" cy="56" rx="20" ry="6" class="ink nofill"/><ellipse cx="50" cy="56" rx="30" ry="10" class="ink nofill faint"/><ellipse cx="50" cy="24" rx="12" ry="9" class="stone"/></svg>
-      <span>a pebble in a stream</span></button></li>
-  </ul>
-</section>
-
-<section class="features" aria-labelledby="features-title">
-  <h2 id="features-title">What's inside</h2>
+<section id="inside" class="features" aria-labelledby="features-title">
+  <h2 id="features-title">what's inside.</h2>
   <div class="grid">
     <article class="card tint-butter">
-      <h3>Always in your key</h3>
-      <p>Overgrown works out the key you're playing in and tunes every bird, drop and hit to it as it plays.</p>
+      <h3>stays in key</h3>
+      <p>Every bird and every drop gets tuned to what you're playing.</p>
     </article>
     <article class="card tint-mint">
-      <h3>Never the same twice</h3>
-      <p>Sounds get used up as they play and fresh ones take their place, so the garden keeps changing.</p>
+      <h3>keeps changing</h3>
+      <p>Sounds wear out after a few plays and new ones grow in.</p>
     </article>
     <article class="card tint-pink">
-      <h3>A garden that listens</h3>
-      <p>The window is alive: flowers open with the beds, birds land when they sing, the sun follows your playing.</p>
+      <h3>the garden moves</h3>
+      <p>Flowers open, birds land when they sing, the sun reacts to you.</p>
     </article>
     <article class="card tint-sky">
-      <h3>Six layers, two pages of character</h3>
-      <p>Pad, nature, wildlife, swells, grains and whistles, then tune, body, wear and reverb to shape the whole thing.</p>
+      <h3>six layers</h3>
+      <p>Pad, nature, wildlife, swells, grains, whistles. Mix them however you want.</p>
     </article>
     <article class="card tint-peach">
-      <h3>Light on your computer</h3>
-      <p>About 2% of one CPU core on a MacBook Air. Leave it on every track if you like.</p>
+      <h3>easy on your CPU</h3>
+      <p>About 2% of one core on a MacBook Air.</p>
     </article>
     <article class="card tint-lilac">
-      <h3>Your own sounds too</h3>
-      <p>Point it at a folder of your own recordings and it grows those around you instead.</p>
+      <h3>your own sounds</h3>
+      <p>Point it at a folder of your recordings and it grows those instead.</p>
     </article>
   </div>
 </section>
@@ -161,77 +161,67 @@
     <path class="face-mad" d="M44 36 L54 40 M76 36 L66 40 M52 52 C56 47 64 47 68 52"/>
   </svg>
   <div>
-    <h2 id="chaos-title">Fuck It Up</h2>
-    <p>The little cloud in the corner. Turn it up and the garden goes feral: glitches, stutters, tape stops,
-      lightning. At 100% everything breaks, beautifully.</p>
-    <button id="chaos-toggle" class="btn btn-grump" aria-pressed="false">fuck it up</button>
+    <h2 id="chaos-title">fuck it up.</h2>
+    <p>The grumpy little cloud. Turn it up and the garden starts glitching, stuttering and getting hit by lightning.</p>
+    <button id="chaos-toggle" class="btn btn-grump" aria-pressed="false"><span>fuck it up</span></button>
   </div>
 </section>
 
-<section id="editions" class="editions" aria-labelledby="editions-title">
-  <h2 id="editions-title">Two editions</h2>
+<section id="buy" class="buy" aria-labelledby="buy-title">
+  <h2 id="buy-title">get overgrown.</h2>
+  <p class="section-lead">Both editions are free while Overgrown is in beta.</p>
   <div class="two">
     <article class="card edition">
       <h3>Overgrown</h3>
-      <p class="tagline">The garden, ready to grow.</p>
+      <p class="tagline">The plugin and its built-in sounds.</p>
+      <p class="price">free <small>during the beta</small></p>
+      <a class="btn btn-leaf btn-wide" href="https://github.com/Maitre-Mouton/overgrown/releases"><span>download the demo</span></a>
       <ul class="ticks">
-        <li>A built-in kit of 29 nature sounds: beds, birds and frogs, little hits</li>
-        <li>Or point it at a folder of your own recordings</li>
-        <li>VST3 and Audio Unit, Apple Silicon and Intel</li>
-        <li>A 20 MB download</li>
+        <li>29 sounds built in: rain, rivers, birds, frogs, little hits</li>
+        <li>Load your own folder of sounds</li>
+        <li>Apple Silicon and Intel</li>
+        <li>20 MB</li>
       </ul>
-      <p class="price">Free during the beta</p>
     </article>
-    <article class="card edition edition-gen">
-      <span class="badge">infinite sounds</span>
-      <h3>Overgrown Generative</h3>
-      <p class="tagline">New sounds, grown on your Mac while you play.</p>
+    <article class="card edition edition-gold">
+      <span class="badge">&#10022; infinite sounds</span>
+      <h3>Generative Edition</h3>
+      <p class="tagline">Endless new sounds, made on your Mac.</p>
+      <p class="price">free <small>during the beta</small></p>
+      <a class="btn btn-gold btn-wide" href="https://github.com/Maitre-Mouton/overgrown/releases"><span>download the demo <i aria-hidden="true">&#10022;</i></span></a>
       <ul class="ticks">
         <li>Everything in Overgrown</li>
-        <li>Stable Audio Open Small runs on your Mac and keeps writing fresh rain, birds and hits</li>
-        <li>Offline: no account, nothing sent anywhere, nothing else to install</li>
-        <li>Needs an Apple Silicon Mac (M1 or later); a 1.2 GB download</li>
+        <li>Stable Audio Open Small runs on your Mac and keeps making new sounds</li>
+        <li>Works offline. No account, nothing to set up</li>
+        <li>Apple Silicon (M1 and up), 1.2 GB</li>
       </ul>
-      <p class="price">Free during the beta</p>
     </article>
   </div>
-  <p class="note">The AI never writes your music. It only grows raw material around what you play. You stay the musician.</p>
-</section>
-
-<section id="download" class="download" aria-labelledby="download-title">
-  <h2 id="download-title">Get the beta</h2>
-  <div class="ctas center">
-    <a class="btn btn-leaf" href="https://github.com/Maitre-Mouton/overgrown/releases">Overgrown for Mac</a>
-    <a class="btn btn-mint" href="https://github.com/Maitre-Mouton/overgrown/releases">Overgrown Generative for Mac</a>
-  </div>
-  <ol class="install card">
-    <li>Open the .dmg and double-click <b>Install Overgrown.pkg</b>.</li>
-    <li>If macOS says it can't check the developer (the beta isn't signed by Apple yet): open
-      <b>System Settings &rsaquo; Privacy &amp; Security</b>, scroll down, click <b>Open Anyway</b>, and run it again.</li>
-    <li>Quit and reopen your DAW. Overgrown is in your audio effects.</li>
-  </ol>
-  <p class="small center">Windows is on its way.</p>
+  <p class="small center">Mac only for now. Windows is coming.</p>
 </section>
 
 <section id="faq" class="faq" aria-labelledby="faq-title">
-  <h2 id="faq-title">Questions</h2>
+  <h2 id="faq-title">questions.</h2>
   <details class="card"><summary>Which DAWs does it work in?</summary>
-    <p>Any that loads VST3 or Audio Units: Ableton Live, Logic Pro, FL Studio, Bitwig, Reaper, Cubase, GarageBand and more.</p></details>
+    <p>Anything that runs VST3 or AU: Ableton, Logic, FL Studio, Bitwig, Reaper, Cubase, GarageBand.</p></details>
   <details class="card"><summary>Does it change my sound?</summary>
-    <p>No. Your sound passes through as it is (unless you add some Input Verb), and Overgrown grows its layer around it. One knob sets how much.</p></details>
+    <p>No. Your track goes through untouched (unless you turn up Input Verb). Overgrown just adds around it.</p></details>
+  <details class="card"><summary>How do I install it?</summary>
+    <p>Open the .dmg, run the installer, restart your DAW. The beta isn't signed by Apple yet, so if macOS blocks it, go to
+      System Settings &rsaquo; Privacy &amp; Security and click Open Anyway.</p></details>
   <details class="card"><summary>Does it need the internet?</summary>
-    <p>No. Everything runs on your Mac, including the AI in Overgrown Generative.</p></details>
-  <details class="card"><summary>What was the AI trained on?</summary>
-    <p>Stable Audio Open Small, by Stability AI, was trained on Creative Commons recordings from Freesound
-      (its audio codec also on the Free Music Archive). Overgrown only asks it for raw nature sounds, never for music.</p></details>
+    <p>No. Everything runs on your Mac, the AI in the Generative Edition too.</p></details>
+  <details class="card"><summary>What's the AI trained on?</summary>
+    <p>Stable Audio Open Small, by Stability AI, was trained on Creative Commons recordings from Freesound (plus the
+      Free Music Archive for its audio codec). Overgrown only asks it for nature sounds, never for music.</p></details>
   <details class="card"><summary>Is it open source?</summary>
-    <p>The code of the beta is on <a href="https://github.com/Maitre-Mouton/overgrown">GitHub</a>.</p></details>
+    <p>The beta's code is on <a href="https://github.com/Maitre-Mouton/overgrown">GitHub</a>.</p></details>
 </section>
 
 </main>
 
 <footer class="foot">
-  <p>Made by hand by Jade &middot; <a href="https://github.com/Maitre-Mouton/overgrown">GitHub</a></p>
+  <p>made by Jade &middot; <a href="https://github.com/Maitre-Mouton/overgrown">GitHub</a></p>
   <p class="small">Powered by Stability AI &middot; Built with JUCE &middot; VST is a trademark of Steinberg Media Technologies GmbH</p>
 </footer>
 
