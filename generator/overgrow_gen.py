@@ -52,6 +52,15 @@ from pathlib import Path
 
 import numpy as np
 
+# The installer's runtime carries the model next to this script (hf-cache/, laid out like a
+# Hugging Face cache): use it offline, so no account, login or download is needed.
+BUNDLED_MODELS = Path(__file__).resolve().parent / "hf-cache"
+if BUNDLED_MODELS.is_dir():
+    os.environ["HF_HUB_CACHE"] = str(BUNDLED_MODELS)
+    os.environ["HF_HUB_OFFLINE"] = "1"
+    os.environ["TRANSFORMERS_OFFLINE"] = "1"
+
+
 def _default_root():
     """~/Library/Application Support/Overgrown/Generator, or the folder from before the rename
     (.../Overgrow/Generator) if only that one exists: a Python environment can't be moved."""

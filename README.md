@@ -1,8 +1,14 @@
 # Overgrown
 
-**Download:** the Mac installer (VST3 + AU, Apple Silicon and Intel) is in
+**Download:** the Mac installers are in
 [Releases](https://github.com/Maitre-Mouton/overgrown/releases).
 *(Formerly called Overgrow.)*
+
+- **Overgrown** (about 20 MB): VST3 + AU, Apple Silicon and Intel. Plays its
+  built-in kit and your own sounds.
+- **Overgrown Generative** (about 1.2 GB): the same, plus AI sounds built in:
+  Python and the Stable Audio Open Small model, offline, nothing else to
+  install. AI sounds need Apple Silicon (M1 or later).
 
 **A generative audio effect (VST3 + AU, macOS).** Put it on any track (voice,
 synth, keys, guitar, drums) and it grows a little world of nature around what
@@ -225,8 +231,32 @@ model.
   downloaded, or **AI sounds** is off, Overgrown plays the starter kit or your
   folder. The AI status line says which.
 
-**Setting it up** (once; needs [uv](https://docs.astral.sh/uv/) via
-`brew install uv`, and about 3 GB of disk)
+**Installing it.** The easy way is the **Overgrown Generative** installer in
+[Releases](https://github.com/Maitre-Mouton/overgrown/releases). It puts a
+self-contained runtime in `/Library/Application Support/Overgrown/Runtime`
+(or the same folder in your home Library):
+
+- `python/`: a standalone Python 3.10 with stable-audio-tools;
+- `overgrow_gen.py`: the daemon;
+- `hf-cache/`: Stable Audio Open Small and the encoder of its T5 text encoder,
+  in half precision (1.2 GB instead of 2.6 GB). The daemon loads them offline
+  from there: no Hugging Face account, no download.
+
+The plugin finds the runtime by itself. The daemon's pantry and logs stay in
+`~/Library/Application Support/Overgrown/Generator`. To build the runtime and
+the installer yourself:
+
+```bash
+tools/make_ai_runtime.sh
+```
+
+```bash
+tools/make_installer.sh --ai build-ai/Runtime
+```
+
+**Setting it up by hand** (for development; needs
+[uv](https://docs.astral.sh/uv/) via `brew install uv`, and about 3 GB of
+disk)
 
 1. On
    [huggingface.co/stabilityai/stable-audio-open-small](https://huggingface.co/stabilityai/stable-audio-open-small),

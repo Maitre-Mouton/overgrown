@@ -1047,7 +1047,7 @@ void OvergrowAudioProcessorEditor::refreshStatus()
         switch (ai.state)
         {
             case State::Off:          text = "AI off: stock sounds only"; colour = palette::inkSoft; break;
-            case State::NotInstalled: text = "AI generator not installed (see README)"; colour = palette::inkSoft; break;
+            case State::NotInstalled: text = "AI sounds: install Overgrown Generative"; colour = palette::inkSoft; break;
             case State::NeedsModel:   text = "AI model not downloaded (see README)"; colour = palette::coral.darker (0.3f); break;
             case State::Error:        text = "AI error: " + ai.message; colour = palette::coral.darker (0.3f); break;
             case State::Starting:     text = "Stable Audio is waking up..."; break;

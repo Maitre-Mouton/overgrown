@@ -68,7 +68,8 @@ public:
 
     struct Options
     {
-        juce::File root;               // empty = defaultRoot()
+        juce::File root;               // where the pantry and the daemon's files live; empty = defaultRoot()
+        juce::File runtime;            // Python, the daemon and the model as the installer put them; empty = none
         juce::String backend = "stable-audio"; // "fake" for tests
         uint16_t oneShotBudget = 3;    // plays before a generated one-shot counts as used up
         uint16_t bedBudget = 1;        // a bed is used up after it has been brought in once
@@ -84,6 +85,10 @@ public:
     ~GeneratorSource() override;
 
     static juce::File defaultRoot();
+    /** The generator the installer puts in place, read-only: Python, the daemon script and the model.
+        ~/Library/Application Support/Overgrown/Runtime (installed "for me only"), else the same under
+        /Library. Empty if neither is complete. */
+    static juce::File installedRuntime();
     static juce::String stateName (State state);
 
     /** Any thread. Off: nothing is taken from the pantry and the generator is told to rest. */
@@ -109,6 +114,10 @@ public:
 
 private:
     juce::File root() const { return options_.root; }
+    /** The installed runtime if there is one, else a generator set up by hand in root()
+        (generator/setup_generator.sh). Empty if neither. */
+    juce::File pythonExecutable() const;
+    juce::File daemonScript() const;
     juce::File pantryFolder (PoolId pool) const;
     bool daemonRunning() const;
     void writeDemand (bool active);

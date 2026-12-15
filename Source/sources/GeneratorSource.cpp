@@ -88,9 +88,48 @@ juce::String GeneratorSource::stateName (State state)
     return {};
 }
 
+namespace
+{
+bool isCompleteRuntime (const juce::File& dir)
+{
+    return dir != juce::File() && dir.getChildFile ("python/bin/python3").existsAsFile() && dir.getChildFile ("overgrow_gen.py").existsAsFile();
+}
+} // namespace
+
+juce::File GeneratorSource::installedRuntime()
+{
+   #if JUCE_MAC
+    const juce::File candidates[] {
+        juce::File::getSpecialLocation (juce::File::userHomeDirectory).getChildFile ("Library/Application Support/Overgrown/Runtime"),
+        juce::File ("/Library/Application Support/Overgrown/Runtime"),
+    };
+    for (const auto& dir : candidates)
+        if (isCompleteRuntime (dir))
+            return dir;
+   #endif
+    return {};
+}
+
+juce::File GeneratorSource::pythonExecutable() const
+{
+    if (isCompleteRuntime (options_.runtime))
+        return options_.runtime.getChildFile ("python/bin/python3");
+    if (root().getChildFile ("venv/bin/python").existsAsFile() && root().getChildFile ("overgrow_gen.py").existsAsFile())
+        return root().getChildFile ("venv/bin/python");
+    return {};
+}
+
+juce::File GeneratorSource::daemonScript() const
+{
+    // The runtime's own copy: the model sits next to it, and it finds it there.
+    if (isCompleteRuntime (options_.runtime))
+        return options_.runtime.getChildFile ("overgrow_gen.py");
+    return root().getChildFile ("overgrow_gen.py");
+}
+
 bool GeneratorSource::isInstalled() const
 {
-    return root().getChildFile ("venv/bin/python").existsAsFile() && root().getChildFile ("overgrow_gen.py").existsAsFile();
+    return pythonExecutable() != juce::File();
 }
 
 juce::File GeneratorSource::pantryFolder (PoolId pool) const
@@ -220,8 +259,9 @@ void GeneratorSource::maybeLaunch (double now)
     if (! requested && (now < nextLaunchMs_ || daemonState_ == "needs-model"))
         return; // back off; after "needs-model" wait until the user asks again (Reload)
 
-    const auto python = root().getChildFile ("venv/bin/python").getFullPathName();
-    const auto script = root().getChildFile ("overgrow_gen.py").getFullPathName();
+    const auto python = pythonExecutable().getFullPathName();
+    const auto script = daemonScript().getFullPathName();
+    root().createDirectory(); // a fresh install has no data folder yet, and the log goes there
 
     // Detached: it outlives this call (and this plugin) and stops itself when nobody plays.
     juce::ChildProcess shell;

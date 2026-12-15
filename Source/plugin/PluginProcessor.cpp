@@ -73,9 +73,16 @@ OvergrowAudioProcessor::OvergrowAudioProcessor()
 
     // Fresh sounds: the local Stable Audio generator replaces stock and used-up sounds as you play.
     overgrow::GeneratorSource::Options generatorOptions;
-    // Development / tests: OVERGROW_GENERATOR_ROOT=<folder>, OVERGROW_GENERATOR_BACKEND=fake
+    generatorOptions.runtime = overgrow::GeneratorSource::installedRuntime();
+    // Development / tests: OVERGROW_GENERATOR_ROOT=<folder> uses only a generator set up in that folder,
+    // OVERGROW_GENERATOR_RUNTIME=<folder> picks a runtime, OVERGROW_GENERATOR_BACKEND=fake skips the model.
     if (const auto root = juce::SystemStats::getEnvironmentVariable ("OVERGROW_GENERATOR_ROOT", {}); root.isNotEmpty())
+    {
         generatorOptions.root = juce::File (root);
+        generatorOptions.runtime = juce::File();
+    }
+    if (const auto runtime = juce::SystemStats::getEnvironmentVariable ("OVERGROW_GENERATOR_RUNTIME", {}); runtime.isNotEmpty())
+        generatorOptions.runtime = juce::File (runtime);
     generatorOptions.backend = juce::SystemStats::getEnvironmentVariable ("OVERGROW_GENERATOR_BACKEND", "stable-audio");
     generatorSource = std::make_shared<overgrow::GeneratorSource> (engine.Telemetry(), generatorOptions);
     // Switching AI Sounds off brings the stock sounds back (runs on the loader thread).

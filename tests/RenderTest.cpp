@@ -1067,6 +1067,39 @@ int main (int argc, char* argv[])
         std::printf ("\nGenerator daemon: skipped (run generator/setup_generator.sh to install it)\n");
     }
 
+    // --- The installer's runtime (its own Python and daemon, fake backend) ------------------
+    if (const auto runtime = overgrow::GeneratorSource::installedRuntime(); runtime != juce::File())
+    {
+        std::printf ("\nInstalled AI runtime (%s, fake backend)\n", runtime.getFullPathName().toRawUTF8());
+        const auto dataRoot = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("overgrow_render_test_runtime");
+        dataRoot.deleteRecursively(); // the plugin must create its data folder itself
+        ::setenv ("OVERGROW_GENERATOR_ROOT", dataRoot.getFullPathName().toRawUTF8(), 1);
+        ::setenv ("OVERGROW_GENERATOR_RUNTIME", runtime.getFullPathName().toRawUTF8(), 1);
+
+        auto live = prepared();
+        Renderer rl (*live, kBlock);
+        const auto& tel = live->getTelemetry();
+        setParam (*live, overgrow::params::kOvergrow, 0.7f);
+        const bool arrived = renderUntil (rl, true, 90.0, [&] { return tel.budgetedReceived[kShotPool].load() >= 4; });
+        check (dataRoot.getChildFile ("daemon.log").existsAsFile(), "playing started the runtime's generator");
+        check (arrived, "generated sounds arrived from the runtime (" + juce::String (tel.budgetedReceived[kShotPool].load()) + " one-shots)");
+        live.reset();
+
+        const auto daemonStatus = [&] { return juce::JSON::parse (dataRoot.getChildFile ("status.json")); };
+        if (const int pid = static_cast<int> (daemonStatus()["pid"]); pid > 0)
+            ::kill (pid, SIGTERM);
+        const auto stopBy = juce::Time::getMillisecondCounterHiRes() + 15000.0;
+        while (daemonStatus()["state"].toString() != "stopped" && juce::Time::getMillisecondCounterHiRes() < stopBy)
+            juce::Thread::sleep (100);
+        check (daemonStatus()["state"].toString() == "stopped", "the runtime's generator stopped cleanly");
+        ::unsetenv ("OVERGROW_GENERATOR_RUNTIME");
+        ::setenv ("OVERGROW_GENERATOR_ROOT", genRoot.getFullPathName().toRawUTF8(), 1);
+    }
+    else
+    {
+        std::printf ("\nInstalled AI runtime: skipped (none installed)\n");
+    }
+
     std::printf ("\nReal-time safety\n");
     check (gTrappedHeapOps.load() == 0, "processBlock() heap operations: " + juce::String (gTrappedHeapOps.load()));
 
