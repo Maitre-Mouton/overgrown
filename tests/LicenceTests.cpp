@@ -1,11 +1,13 @@
-// Tests of the free trial and the licence key, with a made-up clock and key server.
+// Tests of the free trial, the licence key and the update notice, with a made-up clock, key server and website.
 // The rules they guard: the trial starts when someone opens the plugin, nobody is cut off in the
-// middle of a session, and nobody who paid is ever locked out by an outage.
+// middle of a session, nobody who paid is ever locked out by an outage, and the website isn't asked
+// about updates again and again.
 //
 // Usage: overgrow_licence_tests           offline
 //        overgrow_licence_tests --live    also asks the real key server about a key that doesn't exist
 
 #include "Licence.h"
+#include "Updates.h"
 
 #include <chrono>
 #include <condition_variable>
@@ -15,6 +17,7 @@
 #include <vector>
 
 using overgrow::Licence;
+using overgrow::Updates;
 using Mode = Licence::Mode;
 using Edition = Licence::Edition;
 
@@ -401,6 +404,164 @@ void testClosingWhileAsking()
     check (mac.load()->getStatus().mode == Mode::Fresh, "and nothing half-done is left behind");
 }
 
+//==============================================================================
+/** A website on this computer: whatever is asked, it answers with the same page. */
+class TinySite
+{
+public:
+    TinySite()
+    {
+        listener.createListener (0, "127.0.0.1");
+        address = "http://127.0.0.1:" + juce::String (listener.getBoundPort()) + "/overgrown/version.json";
+        thread = std::thread ([this] { serve(); });
+    }
+    ~TinySite()
+    {
+        closing = true;
+        listener.close();
+        thread.join();
+    }
+    void answer (int newStatus, const juce::String& newPage)
+    {
+        const std::scoped_lock lock (mutex);
+        status = newStatus;
+        page = newPage;
+    }
+    juce::String lastRequest() const
+    {
+        const std::scoped_lock lock (mutex);
+        return request;
+    }
+
+    juce::String address;
+    std::atomic<int> visits { 0 };
+    std::atomic<bool> hang { false }, closing { false };
+
+private:
+    void serve()
+    {
+        while (! closing)
+        {
+            const std::unique_ptr<juce::StreamingSocket> visitor (listener.waitForNextConnection());
+            if (visitor == nullptr || closing)
+                continue;
+            juce::String asked;
+            char buffer[1024];
+            while (! asked.contains ("\r\n\r\n") && visitor->waitUntilReady (true, 2000) == 1)
+            {
+                const int got = visitor->read (buffer, sizeof buffer, false);
+                if (got <= 0)
+                    break;
+                asked += juce::String::fromUTF8 (buffer, got);
+            }
+            juce::String reply;
+            {
+                const std::scoped_lock lock (mutex);
+                request = asked;
+                reply = "HTTP/1.1 " + juce::String (status) + " Whatever\r\nContent-Type: application/json\r\nContent-Length: "
+                      + juce::String (page.getNumBytesAsUTF8()) + "\r\nConnection: close\r\n\r\n" + page;
+            }
+            ++visits;
+            while (hang && ! closing)
+                std::this_thread::sleep_for (std::chrono::milliseconds (1));
+            visitor->write (reply.toRawUTF8(), static_cast<int> (reply.getNumBytesAsUTF8()));
+        }
+    }
+
+    juce::StreamingSocket listener;
+    mutable std::mutex mutex;
+    int status = 200;
+    juce::String page, request;
+    std::thread thread;
+};
+
+void testUpdateNotice()
+{
+    section ("Hearing about a new version");
+    const auto newer = [] (const char* current, const char* latest)
+    {
+        Updates::Options o;
+        o.current = current;
+        o.latest = latest;
+        return Updates (o).newer();
+    };
+    check (newer ("0.2.0", "0.2.1") == "0.2.1" && newer ("0.9.0", "0.10.0") == "0.10.0" && newer ("0.9.9", "1.0") == "1.0", "a higher version is news");
+    check (newer ("0.2.0", "0.2.0").isEmpty() && newer ("0.10.0", "0.9.9").isEmpty() && newer ("1.0.0", "1").isEmpty(), "the same one or an older one isn't");
+    check (newer ("0.2.0", "").isEmpty() && newer ("0.2.0", "9.9.9 (beta)").isEmpty() && newer ("0.2.0", "9..9").isEmpty()
+               && newer ("0.2.0", "1.2.3.4").isEmpty() && newer ("0.2.0", "99999999999999999999").isEmpty(),
+           "nor is anything that doesn't look like a version");
+
+    TinySite site;
+    site.answer (200, R"({ "version": "0.3.0" })");
+    double hours = 1000.0;
+    Updates::Options o;
+    o.url = site.address;
+    o.current = "0.2.0";
+    o.now = [&hours] { return hours * 60.0 * 60.0 * 1000.0; };
+
+    // Opens the window for a while, like the editor does: refresh() again and again.
+    const auto lookAround = [] (Updates& updates)
+    {
+        for (int i = 0; i < 300; ++i)
+        {
+            updates.refresh();
+            std::this_thread::sleep_for (std::chrono::milliseconds (1));
+        }
+    };
+    {
+        Updates updates (o);
+        check (site.visits == 0 && updates.newer().isEmpty(), "nothing is asked before the window opens");
+        lookAround (updates);
+        check (updates.newer() == "0.3.0", "0.3.0 is out: " + updates.newer());
+        check (updates.page() == site.address.replace ("version.json", "#updates"), "it is on the page next to that file: " + updates.page());
+        check (site.visits == 1, "one look is enough for the day (" + juce::String (site.visits.load()) + ")");
+        const auto request = site.lastRequest();
+        check (request.startsWith ("GET /overgrown/version.json ") && request.contains ("User-Agent: Overgrown\r\n"),
+               "it only asks for the file, and doesn't say from which program");
+        hours += 23.0;
+        lookAround (updates);
+        check (site.visits == 1, "not again within a day");
+        site.answer (200, R"({ "version": "0.4.0" })");
+        hours += 1.0;
+        lookAround (updates);
+        check (site.visits == 2 && updates.newer() == "0.4.0", "a day later it looks again: " + updates.newer());
+    }
+    {
+        site.answer (500, R"({ "version": "0.5.0" })");
+        Updates updates (o);
+        const int before = site.visits;
+        lookAround (updates);
+        check (site.visits == before + 1 && updates.newer().isEmpty(), "the site is broken: nothing is shown");
+        site.answer (200, "<html>Welcome to the airport Wi-Fi</html>");
+        hours += 1.0;
+        lookAround (updates);
+        check (site.visits == before + 2 && updates.newer().isEmpty(), "an hour later it tries again. a page that isn't ours: still nothing");
+        site.answer (200, R"({ "version": "0.2.0" })");
+        hours += 1.0;
+        lookAround (updates);
+        check (site.visits == before + 3 && updates.newer().isEmpty(), "this is the latest version: nothing to say");
+    }
+    {
+        site.hang = true;
+        const int before = site.visits;
+        auto updates = std::make_unique<Updates> (o);
+        updates->refresh();
+        for (int i = 0; i < 2000 && site.visits == before; ++i)
+            std::this_thread::sleep_for (std::chrono::milliseconds (1));
+        const auto start = std::chrono::steady_clock::now();
+        updates.reset();
+        const double ms = std::chrono::duration<double, std::milli> (std::chrono::steady_clock::now() - start).count();
+        check (site.visits == before + 1 && ms < 500.0, "closing the host while the site is slow: right away (" + juce::String (ms, 1) + " ms)");
+    }
+    {
+        o.url = {};
+        const int before = site.visits;
+        Updates updates (o);
+        lookAround (updates);
+        check (site.visits == before && updates.newer().isEmpty(), "a build without an address never looks");
+    }
+}
+
 void testLive()
 {
     section ("The real key server");
@@ -431,6 +592,7 @@ int main (int argc, char* argv[])
     testUnlinking();
     testTwoHosts();
     testClosingWhileAsking();
+    testUpdateNotice();
     if (argc > 1 && juce::String (argv[1]) == "--live")
         testLive();
     std::printf ("\n%s (%d failure%s)\n", gFailures == 0 ? "PASSED" : "FAILED", gFailures, gFailures == 1 ? "" : "s");

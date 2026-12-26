@@ -27,10 +27,12 @@ set(OVERGROW_POLAR_ORG "" CACHE STRING "Polar organization id")
 set(OVERGROW_POLAR_CLASSIC "" CACHE STRING "Polar id of the licence key benefit of Overgrown")
 set(OVERGROW_POLAR_GENERATIVE "" CACHE STRING "Polar id of the licence key benefit of the Generative Edition")
 set(OVERGROW_BUY_URL "" CACHE STRING "The page the plugin's buy button opens")
+# When a newer version is out, a button in the window says so (Source/plugin/Updates.h). Empty: it never looks.
+set(OVERGROW_UPDATE_URL "" CACHE STRING "Where the site's version.json is, e.g. https://example.com/version.json")
 if(OVERGROW_LICENSING)
-    foreach(setting IN ITEMS KEY_SERVER POLAR_ORG POLAR_CLASSIC POLAR_GENERATIVE BUY_URL)
+    foreach(setting IN ITEMS KEY_SERVER POLAR_ORG POLAR_CLASSIC POLAR_GENERATIVE BUY_URL UPDATE_URL)
         if(NOT OVERGROW_${setting})
-            message(FATAL_ERROR "OVERGROW_LICENSING is on: set OVERGROW_${setting} too, or nobody could unlock this build.")
+            message(FATAL_ERROR "OVERGROW_LICENSING is on: set OVERGROW_${setting} too. A copy that is sold has to unlock, and hear about updates.")
         endif()
     endforeach()
 endif()
@@ -86,6 +88,7 @@ set(OVERGROW_PLUGIN_SOURCES
     Source/plugin/GardenScene.cpp
     Source/plugin/Licence.cpp
     Source/plugin/LicencePanel.cpp
+    Source/plugin/Updates.cpp
     Source/sources/EmbeddedSoundSource.cpp
     Source/sources/FolderSoundSource.cpp
     Source/sources/GeneratorSource.cpp
@@ -181,9 +184,9 @@ if(OVERGROW_BUILD_TESTS)
     target_link_libraries(overgrow_core_tests PRIVATE overgrow_core)
     add_test(NAME core_tests COMMAND overgrow_core_tests)
 
-    # The trial and the licence key, against a made-up key server and clock.
+    # The trial, the licence key and the update notice, against made-up servers and clocks.
     juce_add_console_app(overgrow_licence_tests PRODUCT_NAME "overgrow_licence_tests")
-    target_sources(overgrow_licence_tests PRIVATE tests/LicenceTests.cpp Source/plugin/Licence.cpp)
+    target_sources(overgrow_licence_tests PRIVATE tests/LicenceTests.cpp Source/plugin/Licence.cpp Source/plugin/Updates.cpp)
     target_include_directories(overgrow_licence_tests PRIVATE Source/plugin "${OVERGROW_GENERATED_DIR}")
     target_compile_definitions(overgrow_licence_tests PRIVATE ${OVERGROW_JUCE_DEFINITIONS})
     target_link_libraries(overgrow_licence_tests

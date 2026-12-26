@@ -551,6 +551,10 @@ OvergrowAudioProcessorEditor::OvergrowAudioProcessorEditor (OvergrowAudioProcess
     };
     addChildComponent (licenceChip);
     licenceChip.setVisible (licenceStatus.mode != overgrow::Licence::Mode::Open);
+    updateButton.getProperties().set ("primary", true);
+    updateButton.setTooltip ("A new version of Overgrown is out. Click to get it.");
+    updateButton.onClick = [this] { juce::URL (audioProcessor.getUpdates().page()).launchInDefaultBrowser(); };
+    addChildComponent (updateButton);
     licencePanel.drawMascot = [this] (juce::Graphics& g, juce::Rectangle<float> area, bool awake) { drawHedgehog (g, area, awake ? 1.0f : 0.0f); };
     addChildComponent (licencePanel); // on top of everything
     licencePanel.update();
@@ -892,6 +896,7 @@ void OvergrowAudioProcessorEditor::resized()
     aiButton.setBounds (header.removeFromRight (160).withSizeKeepingCentre (160, 34));
 
     licenceChip.setBounds (kMargin + 200, 15, 330, 32);
+    updateButton.setBounds (aiButton.getX() - 126, 14, 116, 32);
     licencePanel.setBounds (getLocalBounds());
 
     garden.setBounds (area.removeFromTop (252)); // the top 14 px are a margin for the washi tape
@@ -1071,6 +1076,13 @@ void OvergrowAudioProcessorEditor::refreshStatus()
         aiButton.setEnabled (licence.aiAllowed());
         aiButton.setAlpha (licence.aiAllowed() ? 1.0f : 0.5f);
     }
+
+    // A newer version. Once the trial is over there is only room for the way to buy.
+    auto& updates = audioProcessor.getUpdates();
+    updates.refresh();
+    const auto newer = updates.newer();
+    updateButton.setButtonText (newer + " is out");
+    updateButton.setVisible (newer.isNotEmpty() && licence.getStatus().mode != overgrow::Licence::Mode::TrialOver);
 
     // The AI generator, in a few words.
     {

@@ -1,6 +1,9 @@
-// How this build sells itself: filled in by CMake (see "Trial and licence key" in CMakeLists.txt).
+// How this build is sold and kept up to date: filled in by CMake (see "Trial and licence key" in CMakeLists.txt).
 // None of it is secret: these ids are public, and end up in every copy of the plugin.
 #pragma once
+
+#define OVERGROW_VERSION "@PROJECT_VERSION@"
+#define OVERGROW_UPDATE_URL "@OVERGROW_UPDATE_URL@"
 
 #cmakedefine01 OVERGROW_LICENSING
 #define OVERGROW_TRIAL_DAYS @OVERGROW_TRIAL_DAYS@

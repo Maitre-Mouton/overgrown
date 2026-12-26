@@ -7,6 +7,7 @@
 #include "FolderSoundSource.h"
 #include "GeneratorSource.h"
 #include "Licence.h"
+#include "Updates.h"
 #include "SampleLibrary.h"
 
 #include <memory>
@@ -24,8 +25,9 @@
 class OvergrowAudioProcessor : public juce::AudioProcessor
 {
 public:
-    /** Every instance in a host shares one licence; tests bring their own. */
-    explicit OvergrowAudioProcessor (std::shared_ptr<overgrow::Licence> licenceToUse = overgrow::Licence::shared());
+    /** Every instance in a host shares these; tests bring their own. */
+    explicit OvergrowAudioProcessor (std::shared_ptr<overgrow::Licence> licenceToUse = overgrow::Licence::shared(),
+                                     std::shared_ptr<overgrow::Updates> updatesToUse = overgrow::Updates::shared());
     ~OvergrowAudioProcessor() override;
 
     //==============================================================================
@@ -73,6 +75,8 @@ public:
 
     /** The trial and the licence key. When the trial is over only the original sound comes out, as if bypassed. */
     overgrow::Licence& getLicence() const noexcept { return *licence; }
+    /** Whether a newer version is out. */
+    overgrow::Updates& getUpdates() const noexcept { return *updates; }
 
     juce::String getCurrentBedName() const;
     /** Name of the second bed layer's loop (empty if it is silent). */
@@ -96,6 +100,7 @@ private:
     void render (juce::AudioBuffer<float>& buffer, bool bypassed) noexcept;
 
     const std::shared_ptr<overgrow::Licence> licence;
+    const std::shared_ptr<overgrow::Updates> updates;
     juce::AudioProcessorValueTreeState apvts;
 
     float wetGain = 1.0f;     // 1 = playing, 0 = bypassed; glides between them so bypass never clicks

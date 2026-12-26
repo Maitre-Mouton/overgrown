@@ -304,6 +304,7 @@ chooser.addEventListener("close", () => {
   if (location.hash === "#buy") history.replaceState(null, "", location.pathname + location.search);
 });
 if (location.hash === "#buy" && shopIsOpen) openChooser();
+if (location.hash === "#updates") document.getElementById("updates").open = true;
 
 // The checkout (Polar) opens over the page, so nobody leaves it to pay. Without its script, the link still works.
 function offer(selector, links, onClick) {

@@ -21,11 +21,12 @@ overgrow::SampleLibrary::Settings librarySettings()
 } // namespace
 
 //==============================================================================
-OvergrowAudioProcessor::OvergrowAudioProcessor (std::shared_ptr<overgrow::Licence> licenceToUse)
+OvergrowAudioProcessor::OvergrowAudioProcessor (std::shared_ptr<overgrow::Licence> licenceToUse, std::shared_ptr<overgrow::Updates> updatesToUse)
     : AudioProcessor (BusesProperties()
                           .withInput ("Input", juce::AudioChannelSet::stereo(), true)
                           .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
       licence (std::move (licenceToUse)),
+      updates (std::move (updatesToUse)),
       apvts (*this, nullptr, "OvergrowState", overgrow::params::createLayout())
 {
     using namespace overgrow::params;

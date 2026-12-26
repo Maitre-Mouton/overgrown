@@ -1,14 +1,14 @@
 # Overgrown
 
-**Download:** the Mac installers are in
+**Download:** the free beta for Mac is in
 [Releases](https://github.com/Maitre-Mouton/overgrown/releases).
 *(Formerly called Overgrow.)*
 
 - **Overgrown** (about 20 MB): VST3 + AU, Apple Silicon and Intel. Plays its
   built-in kit and your own sounds.
-- **Overgrown Generative Edition** (about 1.2 GB): the same, plus AI sounds built in:
-  Python and the Stable Audio Open Small model, offline, nothing else to
-  install. AI sounds need Apple Silicon (M1 or later).
+- **Overgrown Generative Edition** (about 1.2 GB, not out yet): the same, plus
+  AI sounds built in: Python and the Stable Audio Open Small model, offline,
+  nothing else to install. AI sounds need Apple Silicon (M1 or later).
 
 **A generative audio effect (VST3 + AU, macOS).** Put it on any track (voice,
 synth, keys, guitar, drums) and it grows a little world of nature around what
@@ -231,10 +231,10 @@ model.
   downloaded, or **AI sounds** is off, Overgrown plays the starter kit or your
   folder. The AI status line says which.
 
-**Installing it.** The easy way is the **Overgrown Generative Edition** installer in
-[Releases](https://github.com/Maitre-Mouton/overgrown/releases). It puts a
-self-contained runtime in `/Library/Application Support/Overgrown/Runtime`
-(or the same folder in your home Library):
+**Installing it.** The easy way is the **Overgrown Generative Edition** installer
+(not out yet). It puts a self-contained runtime in
+`/Library/Application Support/Overgrown/Runtime` (or the same folder in your home
+Library):
 
 - `python/`: a standalone Python 3.10 with stable-audio-tools;
 - `overgrow_gen.py`: the daemon;
@@ -450,6 +450,10 @@ Configure options:
 - `-DOVERGROW_LICENSING=ON`: the version that is sold, a 7-day trial and then a
   licence key. Off by default: everything is unlocked. It needs the shop's ids,
   see the top of `CMakeLists.txt`.
+- `-DOVERGROW_UPDATE_URL=https://.../version.json`: where the site's
+  [`version.json`](site/version.json) is. The plugin reads it when its window
+  opens (then once a day while the DAW stays open), and shows a button if a newer
+  version is out. Off by default.
 - `-DOVERGROW_STARTER_DIR=/path/to/sounds`: other built-in sounds. Outside macOS,
   JUCE can't read the kit's `.m4a` files: point this at a `.wav` copy.
 
@@ -462,15 +466,24 @@ ctest --test-dir build --output-on-failure
 There are three test programs:
 
 - `overgrow_core_tests`: unit tests of the DSP core, without JUCE.
-- `overgrow_licence_tests`: the trial and the licence key, against a made-up key
-  server and clock. `--live` also asks the real server about a key that doesn't
-  exist.
+- `overgrow_licence_tests`: the trial, the licence key and the update notice,
+  against a made-up key server, website and clock. `--live` also asks the real key
+  server about a key that doesn't exist.
 - `overgrow_render_test`: an offline render through the real processor and
   loader thread. It fails on any heap activity inside `processBlock()`, and
   covers the generator pantry with the fake backend.
 
 `overgrow_render_clip in.wav out.wav overgrow=0.7` runs a recording through the
 plugin without a DAW. The site's before/after clips are made with it.
+
+### Releasing a new version
+
+1. Raise the version in `project(...)` at the top of `CMakeLists.txt`, and push.
+   [GitHub](.github/workflows/mac-installer.yml) builds it, runs the tests and
+   `auval`, and keeps the installer with the run, under Artifacts.
+2. Try it in a DAW, then put it where people download it.
+3. Last, set the same version in `site/version.json` and put the site online.
+   Everyone sees the button the next time they open the plugin.
 
 ## Architecture
 

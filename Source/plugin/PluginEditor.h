@@ -128,6 +128,7 @@ private:
 
     LicenceChip licenceChip;     // hidden, like the panel, in builds without licensing
     LicencePanel licencePanel;
+    juce::TextButton updateButton; // "0.3.0 is out", once it is
 
     juce::Rectangle<int> leftCard, rightCard, chaosArea, meterArea, statusArea, snailArea, hedgehogArea;
     float hedgehogAwake = 0.0f;

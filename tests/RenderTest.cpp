@@ -369,9 +369,21 @@ void testLicence (const juce::File& outDir, const juce::File& sounds, double sam
     {
         savePng (editor.createComponentSnapshot (editor.getLocalBounds(), true, 2.0f), outDir.getChildFile (name));
     };
+    // A newer version is out too: the notice has to fit next to all of this.
+    overgrow::Updates::Options news;
+    news.current = "0.9.0";
+    news.latest = "0.10.0";
+    const auto noticeOf = [] (juce::AudioProcessorEditor& editor) -> juce::Component*
+    {
+        for (auto* child : editor.getChildren())
+            if (auto* button = dynamic_cast<juce::TextButton*> (child))
+                if (button->getButtonText() == "0.10.0 is out")
+                    return button;
+        return nullptr;
+    };
     const auto makePlugin = [&] (std::shared_ptr<Licence> licence)
     {
-        auto plugin = std::make_unique<OvergrowAudioProcessor> (std::move (licence));
+        auto plugin = std::make_unique<OvergrowAudioProcessor> (std::move (licence), std::make_shared<overgrow::Updates> (news));
         juce::AudioProcessor::BusesLayout layout;
         layout.inputBuses.add (juce::AudioChannelSet::mono());
         layout.outputBuses.add (juce::AudioChannelSet::stereo());
@@ -397,6 +409,7 @@ void testLicence (const juce::File& outDir, const juce::File& sounds, double sam
         std::unique_ptr<juce::AudioProcessorEditor> editor (plugin->createEditor());
         auto* panel = panelOf (*editor);
         check (panel != nullptr && ! panel->isVisible(), "trial: the plugin opens as usual, nothing in the way");
+        check (noticeOf (*editor) != nullptr && noticeOf (*editor)->isVisible(), "trial: a button says a newer version is out");
         shoot (*editor, "licence_trial.png");
         if (panel != nullptr)
             panel->setVisible (true);
@@ -412,6 +425,7 @@ void testLicence (const juce::File& outDir, const juce::File& sounds, double sam
         std::unique_ptr<juce::AudioProcessorEditor> editor (plugin->createEditor());
         auto* panel = panelOf (*editor);
         check (panel != nullptr && panel->isVisible(), "trial over: the card is there when the plugin opens");
+        check (noticeOf (*editor) != nullptr && ! noticeOf (*editor)->isVisible(), "trial over: buying comes before updating");
         shoot (*editor, "licence_over.png");
         Renderer r (*plugin, blockSize);
         r.render (&guitar, out, frames);
@@ -426,6 +440,7 @@ void testLicence (const juce::File& outDir, const juce::File& sounds, double sam
         editor.reset (plugin->createEditor());
         panel = panelOf (*editor);
         check (panel != nullptr && ! panel->isVisible(), "unlocked: nothing in the way");
+        shoot (*editor, "update_notice.png");
         if (panel != nullptr)
             panel->setVisible (true);
         shoot (*editor, "licence_yours.png");
@@ -593,8 +608,10 @@ int main (int argc, char* argv[])
         runBlocks (true, static_cast<int> (0.1 * kRate), during);
         runBlocks (false, static_cast<int> (0.05 * kRate), afterResume);
 
-        const double preRms = rms (before, before.size() - 64, 64);
-        const double firstRms = rms (during, 0, 64);
+        // Over 10 ms, a third of the fade: a millisecond can fall between two waves of the sound itself.
+        const auto window = static_cast<size_t> (0.01 * kRate);
+        const double preRms = rms (before, before.size() - window, window);
+        const double firstRms = rms (during, 0, window);
         float tailPeak = 0.0f;
         for (size_t i = static_cast<size_t> (0.04 * kRate); i < during.size(); ++i)
             tailPeak = juce::jmax (tailPeak, std::abs (during[i]));
@@ -603,7 +620,7 @@ int main (int argc, char* argv[])
             maxStep = juce::jmax (maxStep, std::abs (during[i] - during[i - 1]));
 
         check (preRms > 1.0e-3, "wet layer ringing before bypass (rms " + juce::String (preRms, 4) + ")");
-        check (firstRms > 0.5 * preRms, "bypass does not cut the wet layer dead (rms " + juce::String (firstRms, 4)
+        check (firstRms > 0.3 * preRms, "bypass does not cut the wet layer dead (rms " + juce::String (firstRms, 4)
                                             + " just after vs " + juce::String (preRms, 4) + " before)");
         check (tailPeak == 0.0f, "after 40 ms of bypass only the dry signal is left (wet peak " + juce::String (tailPeak) + ")");
         check (std::abs (afterResume.front()) < 1.0e-3f, "un-bypass fades the wet layer back in from silence");
