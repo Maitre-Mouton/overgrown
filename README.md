@@ -447,6 +447,11 @@ Configure options:
 - `-DOVERGROW_BUILD_TESTS=OFF`: skip the tests.
 - `-DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"`: universal binary.
 - `-DFETCHCONTENT_SOURCE_DIR_JUCE=/path/to/JUCE`: use a local JUCE checkout.
+- `-DOVERGROW_LICENSING=ON`: the version that is sold, a 7-day trial and then a
+  licence key. Off by default: everything is unlocked. It needs the shop's ids,
+  see the top of `CMakeLists.txt`.
+- `-DOVERGROW_STARTER_DIR=/path/to/sounds`: other built-in sounds. Outside macOS,
+  JUCE can't read the kit's `.m4a` files: point this at a `.wav` copy.
 
 Run the tests:
 
@@ -454,12 +459,18 @@ Run the tests:
 ctest --test-dir build --output-on-failure
 ```
 
-There are two test programs:
+There are three test programs:
 
 - `overgrow_core_tests`: unit tests of the DSP core, without JUCE.
+- `overgrow_licence_tests`: the trial and the licence key, against a made-up key
+  server and clock. `--live` also asks the real server about a key that doesn't
+  exist.
 - `overgrow_render_test`: an offline render through the real processor and
   loader thread. It fails on any heap activity inside `processBlock()`, and
   covers the generator pantry with the fake backend.
+
+`overgrow_render_clip in.wav out.wav overgrow=0.7` runs a recording through the
+plugin without a DAW. The site's before/after clips are made with it.
 
 ## Architecture
 

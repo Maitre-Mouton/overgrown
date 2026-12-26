@@ -341,7 +341,8 @@ void OvergrowLookAndFeel::drawButtonBackground (juce::Graphics& g, juce::Button&
     g.fillPath (shadow);
     if (isButtonDown)
         shape.applyTransform (juce::AffineTransform::translation (0.5f, 1.5f));
-    scribble (g, shape, isMouseOverButton ? palette::butter : palette::paper, 0.6f, seed, 1.6f, palette::ink, false);
+    const auto fill = button.getProperties()["primary"] ? palette::mint : palette::paper;
+    scribble (g, shape, isMouseOverButton ? palette::butter : fill, 0.6f, seed, 1.6f, palette::ink, false);
 }
 
 void OvergrowLookAndFeel::drawToggleButton (juce::Graphics& g, juce::ToggleButton& button, bool isMouseOverButton, bool)
@@ -408,7 +409,7 @@ void OvergrowLookAndFeel::drawPopupMenuBackground (juce::Graphics& g, int width,
 
 //==============================================================================
 OvergrowAudioProcessorEditor::OvergrowAudioProcessorEditor (OvergrowAudioProcessor& p)
-    : AudioProcessorEditor (&p), audioProcessor (p)
+    : AudioProcessorEditor (&p), audioProcessor (p), licencePanel (p.getLicence())
 {
     setLookAndFeel (&lookAndFeel);
     addAndMakeVisible (garden);
@@ -537,6 +538,23 @@ OvergrowAudioProcessorEditor::OvergrowAudioProcessorEditor (OvergrowAudioProcess
     helpLabel.setMinimumHorizontalScale (0.6f);
     helpLabel.setText (defaultHelp, juce::dontSendNotification);
     addAndMakeVisible (helpLabel);
+
+    // The trial starts here, the first time someone looks at the plugin.
+    auto& licence = audioProcessor.getLicence();
+    licence.editorOpened();
+    const auto licenceStatus = licence.getStatus();
+    licenceChip.update (licenceStatus);
+    licenceChip.onClick = [this]
+    {
+        licencePanel.update();
+        licencePanel.setVisible (! licencePanel.isVisible());
+    };
+    addChildComponent (licenceChip);
+    licenceChip.setVisible (licenceStatus.mode != overgrow::Licence::Mode::Open);
+    licencePanel.drawMascot = [this] (juce::Graphics& g, juce::Rectangle<float> area, bool awake) { drawHedgehog (g, area, awake ? 1.0f : 0.0f); };
+    addChildComponent (licencePanel); // on top of everything
+    licencePanel.update();
+    licencePanel.setVisible (licenceStatus.locked);
 
     hoverHelp.onEnter = [this] (juce::Component* c) { showHelpFor (c); };
     hoverHelp.onExit = [this] { helpLabel.setText (defaultHelp, juce::dontSendNotification); };
@@ -820,9 +838,12 @@ void OvergrowAudioProcessorEditor::renderBackground (float scale)
         scribble (g, leaf (base.translated (0.0f, -11.0f), 15.0f, 5.5f, -0.45f), palette::leaf, 0.2f, 1, 1.3f, palette::ink, false);
         scribble (g, leaf (base.translated (-1.0f, -8.0f), 12.0f, 4.5f, juce::MathConstants<float>::pi + 0.35f), palette::leaf, 0.2f, 2, 1.3f, palette::ink, false);
     }
-    g.setColour (palette::inkSoft);
-    g.setFont (hand (15.0f));
-    g.drawText ("a little garden grows around your sound", kMargin + 200, 19, 330, 24, juce::Justification::centredLeft);
+    if (! licenceChip.isVisible()) // else it says it, or how the trial is going
+    {
+        g.setColour (palette::inkSoft);
+        g.setFont (hand (15.0f));
+        g.drawText (LicenceChip::kTagline, kMargin + 200, 19, 330, 24, juce::Justification::centredLeft);
+    }
 
     // Cards
     card (g, leftCard.toFloat(), 11);
@@ -869,6 +890,9 @@ void OvergrowAudioProcessorEditor::resized()
     presetBox.setBounds (header.removeFromRight (190).withSizeKeepingCentre (190, 34));
     header.removeFromRight (10);
     aiButton.setBounds (header.removeFromRight (160).withSizeKeepingCentre (160, 34));
+
+    licenceChip.setBounds (kMargin + 200, 15, 330, 32);
+    licencePanel.setBounds (getLocalBounds());
 
     garden.setBounds (area.removeFromTop (252)); // the top 14 px are a margin for the washi tape
     area.removeFromTop (8);
@@ -949,6 +973,7 @@ void OvergrowAudioProcessorEditor::resized()
     // Tabs are drawn on top of the card's edge.
     for (auto* tab : { &soundTab, &natureTab, &feelTab })
         tab->toFront (false);
+    licencePanel.toFront (false);
 
     background = {};
 }
@@ -1036,6 +1061,17 @@ void OvergrowAudioProcessorEditor::refreshStatus()
     using overgrow::PoolId;
     const auto& t = audioProcessor.getTelemetry();
 
+    // The trial and the licence key.
+    auto& licence = audioProcessor.getLicence();
+    if (licenceChip.isVisible())
+    {
+        licence.refresh();
+        licenceChip.update (licence.getStatus());
+        licencePanel.update();
+        aiButton.setEnabled (licence.aiAllowed());
+        aiButton.setAlpha (licence.aiAllowed() ? 1.0f : 0.5f);
+    }
+
     // The AI generator, in a few words.
     {
         using State = overgrow::GeneratorSource::State;
@@ -1056,6 +1092,11 @@ void OvergrowAudioProcessorEditor::refreshStatus()
             case State::Ready:        text = "Stable Audio: " + readyText; colour = palette::leafDark.darker (0.3f); break;
             case State::Idle:
             case State::Stopped:      text = (ready > 0 ? readyText + ", " : juce::String()) + "resumes when you play"; colour = palette::inkSoft; break;
+        }
+        if (! licence.aiAllowed())
+        {
+            text = "AI sounds: get the Generative Edition";
+            colour = palette::inkSoft;
         }
         aiLabel.setText (text, juce::dontSendNotification);
         aiLabel.setColour (juce::Label::textColourId, colour);

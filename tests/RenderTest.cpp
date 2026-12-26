@@ -5,6 +5,7 @@
 //   - Overgrow = 0 must leave the dry guitar bit-for-bit intact,
 //   - a sample-rate change reloads the pools,
 //   - the editor can be created and destroyed,
+//   - the trial and the licence key: over, only the dry guitar comes out,
 //   - 60 s at the default settings on the starter kit: calls, two different beds, no repeats.
 // Writes render_test.wav (and, if the full Sounds folder has more material,
 // render_library.wav and render_arpeggio.wav) and listen_default.wav to the output directory for listening.
@@ -15,6 +16,7 @@
 #include <juce_events/juce_events.h>
 
 #include "GardenScene.h"
+#include "LicencePanel.h"
 #include "Parameters.h"
 #include "PluginEditor.h"
 #include "PluginProcessor.h"
@@ -319,6 +321,117 @@ int countAudioFiles (const juce::File& dir)
     return n;
 }
 
+void savePng (const juce::Image& image, const juce::File& file)
+{
+    file.deleteFile();
+    if (auto stream = file.createOutputStream())
+    {
+        juce::PNGImageFormat format;
+        format.writeImageToStream (image, *stream);
+    }
+}
+
+/** Says yes to every key. */
+struct FriendlyKeyServer : overgrow::Licence::Transport
+{
+    overgrow::Licence::Reply post (const juce::String&, const juce::String&) override
+    {
+        return { 200, R"({"id":"act-1","license_key":{"benefit_id":"classic","status":"granted"}})" };
+    }
+};
+
+/** The version that is sold: a trial, then only the original sound until a key unlocks it. */
+void testLicence (const juce::File& outDir, const juce::File& sounds, double sampleRate, int blockSize)
+{
+    using overgrow::Licence;
+    std::printf ("\nTrial and licence key\n");
+    const auto folder = juce::File::getSpecialLocation (juce::File::tempDirectory).getNonexistentChildFile ("overgrow_render_test_licence", {}, false);
+    std::atomic<juce::int64> clock { 1798300000000LL };
+    Licence::Options options;
+    options.enabled = true;
+    options.trialDays = 7.0;
+    options.classicBenefit = "classic";
+    options.generativeBenefit = "generative";
+    options.file = folder.getChildFile ("licence.json");
+    options.machine = "test";
+    options.transport = std::make_shared<FriendlyKeyServer>();
+    options.now = [&clock] { return clock.load(); };
+
+    const auto guitar = makeGuitar (sampleRate, 6.0, 77);
+    const auto panelOf = [] (juce::AudioProcessorEditor& editor) -> LicencePanel*
+    {
+        for (auto* child : editor.getChildren())
+            if (auto* panel = dynamic_cast<LicencePanel*> (child))
+                return panel;
+        return nullptr;
+    };
+    const auto shoot = [&outDir] (juce::Component& editor, const char* name)
+    {
+        savePng (editor.createComponentSnapshot (editor.getLocalBounds(), true, 2.0f), outDir.getChildFile (name));
+    };
+    const auto makePlugin = [&] (std::shared_ptr<Licence> licence)
+    {
+        auto plugin = std::make_unique<OvergrowAudioProcessor> (std::move (licence));
+        juce::AudioProcessor::BusesLayout layout;
+        layout.inputBuses.add (juce::AudioChannelSet::mono());
+        layout.outputBuses.add (juce::AudioChannelSet::stereo());
+        plugin->setBusesLayout (layout);
+        setParam (*plugin, overgrow::params::kOvergrow, 1.0f);
+        plugin->setSoundFolder (makeTestRoot (sounds));
+        plugin->prepareToPlay (sampleRate, blockSize);
+        return plugin;
+    };
+    const auto wetPeak = [&guitar] (const juce::AudioBuffer<float>& out, int from, int to)
+    {
+        float peak = 0.0f;
+        for (int ch = 0; ch < 2; ++ch)
+            for (int i = from; i < to; ++i)
+                peak = juce::jmax (peak, std::abs (out.getSample (ch, i) - guitar.getSample (0, i)));
+        return peak;
+    };
+
+    juce::AudioBuffer<float> out;
+    const int frames = static_cast<int> (3.0 * sampleRate);
+    {
+        auto plugin = makePlugin (std::make_shared<Licence> (options));
+        std::unique_ptr<juce::AudioProcessorEditor> editor (plugin->createEditor());
+        auto* panel = panelOf (*editor);
+        check (panel != nullptr && ! panel->isVisible(), "trial: the plugin opens as usual, nothing in the way");
+        shoot (*editor, "licence_trial.png");
+        if (panel != nullptr)
+            panel->setVisible (true);
+        shoot (*editor, "licence_trial_card.png");
+        Renderer r (*plugin, blockSize);
+        r.render (&guitar, out, frames);
+        check (wetPeak (out, 0, frames) > 0.01f, "trial: the garden plays (wet peak " + juce::String (wetPeak (out, 0, frames), 3) + ")");
+    }
+    clock += 8LL * 24 * 60 * 60 * 1000;
+    {
+        const auto licence = std::make_shared<Licence> (options);
+        auto plugin = makePlugin (licence);
+        std::unique_ptr<juce::AudioProcessorEditor> editor (plugin->createEditor());
+        auto* panel = panelOf (*editor);
+        check (panel != nullptr && panel->isVisible(), "trial over: the card is there when the plugin opens");
+        shoot (*editor, "licence_over.png");
+        Renderer r (*plugin, blockSize);
+        r.render (&guitar, out, frames);
+        check (wetPeak (out, 0, frames) == 0.0f, "trial over: the original sound comes out bit for bit");
+
+        licence->activate ("OVERGROWN-TEST-KEY-0123456789-4F2A");
+        for (int i = 0; i < 2000 && licence->getStatus().busy; ++i)
+            juce::Thread::sleep (1);
+        r.render (&guitar, out, frames);
+        check (wetPeak (out, 0, 48) < 0.01f && wetPeak (out, 0, frames) > 0.01f,
+               "unlocked: the garden fades back in while it plays (wet peak " + juce::String (wetPeak (out, 0, frames), 3) + ")");
+        editor.reset (plugin->createEditor());
+        panel = panelOf (*editor);
+        check (panel != nullptr && ! panel->isVisible(), "unlocked: nothing in the way");
+        if (panel != nullptr)
+            panel->setVisible (true);
+        shoot (*editor, "licence_yours.png");
+    }
+    folder.deleteRecursively();
+}
 } // namespace
 
 //==============================================================================
@@ -353,6 +466,8 @@ int main (int argc, char* argv[])
 
     constexpr double kRate = 48000.0;
     constexpr int kBlock = 480; // deliberately not a power of two, and larger than the engine chunk
+
+    testLicence (outDir, sounds, kRate, kBlock);
 
     auto proc = std::make_unique<OvergrowAudioProcessor>();
 
@@ -508,18 +623,8 @@ int main (int argc, char* argv[])
         check (editor != nullptr && editor->getWidth() > 0, "editor created (" + juce::String (editor->getWidth()) + "x" + juce::String (editor->getHeight()) + ")");
         juce::Image snapshot = editor->createComponentSnapshot (editor->getLocalBounds());
         check (snapshot.isValid(), "editor paints");
-        auto savePng = [&] (const juce::Image& image, const char* name)
-        {
-            const auto png = outDir.getChildFile (name);
-            png.deleteFile();
-            if (auto stream = png.createOutputStream())
-            {
-                juce::PNGImageFormat format;
-                format.writeImageToStream (image, *stream);
-            }
-        };
-        savePng (snapshot, "editor.png");
-        savePng (editor->createComponentSnapshot (editor->getLocalBounds(), true, 2.0f), "editor_x2.png"); // for the website
+        savePng (snapshot, outDir.getChildFile ("editor.png"));
+        savePng (editor->createComponentSnapshot (editor->getLocalBounds(), true, 2.0f), outDir.getChildFile ("editor_x2.png")); // for the website
 
         // The other pages.
         for (const auto& [tabName, file] : { std::pair<const char*, const char*> { "nature", "editor_nature.png" }, { "feel", "editor_feel.png" } })
@@ -533,7 +638,7 @@ int main (int argc, char* argv[])
             if (tab != nullptr)
             {
                 tab->setToggleState (true, juce::sendNotificationSync);
-                savePng (editor->createComponentSnapshot (editor->getLocalBounds()), file);
+                savePng (editor->createComponentSnapshot (editor->getLocalBounds()), outDir.getChildFile (file));
             }
         }
     }

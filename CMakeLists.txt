@@ -18,6 +18,26 @@ option(OVERGROW_BUILD_STANDALONE "Also build a Standalone app (handy for quick t
 option(OVERGROW_COPY_PLUGINS "Copy the built VST3/AU into ~/Library/Audio/Plug-Ins after building" OFF)
 
 #==============================================================================
+# Trial and licence key (Source/plugin/Licence.h). Off, everything is unlocked for good: betas and tests.
+# On, it is the version that is sold, and it needs the ids of the Polar shop it is sold in.
+option(OVERGROW_LICENSING "Build the version that is sold: a free trial, then a licence key" OFF)
+set(OVERGROW_TRIAL_DAYS 7 CACHE STRING "Length of the free trial, in days")
+set(OVERGROW_KEY_SERVER "https://api.polar.sh" CACHE STRING "Polar API (https://sandbox-api.polar.sh to try it with play money)")
+set(OVERGROW_POLAR_ORG "" CACHE STRING "Polar organization id")
+set(OVERGROW_POLAR_CLASSIC "" CACHE STRING "Polar id of the licence key benefit of Overgrown")
+set(OVERGROW_POLAR_GENERATIVE "" CACHE STRING "Polar id of the licence key benefit of the Generative Edition")
+set(OVERGROW_BUY_URL "" CACHE STRING "The page the plugin's buy button opens")
+if(OVERGROW_LICENSING)
+    foreach(setting IN ITEMS KEY_SERVER POLAR_ORG POLAR_CLASSIC POLAR_GENERATIVE BUY_URL)
+        if(NOT OVERGROW_${setting})
+            message(FATAL_ERROR "OVERGROW_LICENSING is on: set OVERGROW_${setting} too, or nobody could unlock this build.")
+        endif()
+    endforeach()
+endif()
+set(OVERGROW_GENERATED_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated")
+configure_file(Source/plugin/LicenceConfig.h.in "${OVERGROW_GENERATED_DIR}/LicenceConfig.h" @ONLY)
+
+#==============================================================================
 # JUCE (fetched at configure time; set FETCHCONTENT_SOURCE_DIR_JUCE to use a local checkout)
 include(FetchContent)
 FetchContent_Declare(
@@ -64,6 +84,8 @@ set(OVERGROW_PLUGIN_SOURCES
     Source/plugin/PluginEditor.cpp
     Source/plugin/Doodle.cpp
     Source/plugin/GardenScene.cpp
+    Source/plugin/Licence.cpp
+    Source/plugin/LicencePanel.cpp
     Source/sources/EmbeddedSoundSource.cpp
     Source/sources/FolderSoundSource.cpp
     Source/sources/GeneratorSource.cpp
@@ -71,9 +93,12 @@ set(OVERGROW_PLUGIN_SOURCES
 )
 
 # The starter kit compiled into the plugin (see generator/make_starter_kit.sh).
-file(GLOB OVERGROW_STARTER_SOUNDS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Resources/Starter/*.m4a")
+# Only macOS decodes .m4a: elsewhere, point OVERGROW_STARTER_DIR at a copy of the kit in .wav or .ogg.
+set(OVERGROW_STARTER_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Resources/Starter" CACHE PATH "The sounds built into the plugin")
+file(GLOB OVERGROW_STARTER_SOUNDS CONFIGURE_DEPENDS
+    "${OVERGROW_STARTER_DIR}/*.m4a" "${OVERGROW_STARTER_DIR}/*.ogg" "${OVERGROW_STARTER_DIR}/*.wav")
 if(NOT OVERGROW_STARTER_SOUNDS)
-    message(FATAL_ERROR "Resources/Starter is empty: run generator/make_starter_kit.sh")
+    message(FATAL_ERROR "${OVERGROW_STARTER_DIR} is empty: run generator/make_starter_kit.sh")
 endif()
 juce_add_binary_data(OvergrowStarterData
     NAMESPACE StarterData
@@ -84,6 +109,7 @@ set_target_properties(OvergrowStarterData PROPERTIES POSITION_INDEPENDENT_CODE O
 set(OVERGROW_JUCE_MODULES
     juce::juce_audio_utils
     juce::juce_audio_formats
+    juce::juce_cryptography
     juce::juce_dsp
 )
 
@@ -121,7 +147,7 @@ juce_add_plugin(Overgrow
 )
 
 target_sources(Overgrow PRIVATE ${OVERGROW_PLUGIN_SOURCES})
-target_include_directories(Overgrow PRIVATE Source/plugin Source/sources)
+target_include_directories(Overgrow PRIVATE Source/plugin Source/sources "${OVERGROW_GENERATED_DIR}")
 target_compile_definitions(Overgrow PUBLIC ${OVERGROW_JUCE_DEFINITIONS})
 target_link_libraries(Overgrow
     PRIVATE
@@ -155,11 +181,25 @@ if(OVERGROW_BUILD_TESTS)
     target_link_libraries(overgrow_core_tests PRIVATE overgrow_core)
     add_test(NAME core_tests COMMAND overgrow_core_tests)
 
+    # The trial and the licence key, against a made-up key server and clock.
+    juce_add_console_app(overgrow_licence_tests PRODUCT_NAME "overgrow_licence_tests")
+    target_sources(overgrow_licence_tests PRIVATE tests/LicenceTests.cpp Source/plugin/Licence.cpp)
+    target_include_directories(overgrow_licence_tests PRIVATE Source/plugin "${OVERGROW_GENERATED_DIR}")
+    target_compile_definitions(overgrow_licence_tests PRIVATE ${OVERGROW_JUCE_DEFINITIONS})
+    target_link_libraries(overgrow_licence_tests
+        PRIVATE
+            juce::juce_core
+            juce::juce_cryptography
+            juce::juce_recommended_config_flags
+            juce::juce_recommended_warning_flags
+    )
+    add_test(NAME licence_tests COMMAND overgrow_licence_tests)
+
     # Offline render through the real processor + loader thread, with an
     # allocation tripwire around processBlock().
     juce_add_console_app(overgrow_render_test PRODUCT_NAME "overgrow_render_test")
     target_sources(overgrow_render_test PRIVATE tests/RenderTest.cpp ${OVERGROW_PLUGIN_SOURCES})
-    target_include_directories(overgrow_render_test PRIVATE Source/plugin Source/sources)
+    target_include_directories(overgrow_render_test PRIVATE Source/plugin Source/sources "${OVERGROW_GENERATED_DIR}")
     target_compile_definitions(overgrow_render_test PRIVATE ${OVERGROW_JUCE_DEFINITIONS})
     target_link_libraries(overgrow_render_test
         PRIVATE
@@ -173,11 +213,28 @@ if(OVERGROW_BUILD_TESTS)
 endif()
 
 #==============================================================================
+# Runs a recording through the plugin, for demos: overgrow_render_clip in.wav out.wav [parameter=value ...]
+if(OVERGROW_BUILD_TESTS)
+    juce_add_console_app(overgrow_render_clip PRODUCT_NAME "overgrow_render_clip")
+    target_sources(overgrow_render_clip PRIVATE tools/RenderClip.cpp ${OVERGROW_PLUGIN_SOURCES})
+    target_include_directories(overgrow_render_clip PRIVATE Source/plugin Source/sources "${OVERGROW_GENERATED_DIR}")
+    target_compile_definitions(overgrow_render_clip PRIVATE ${OVERGROW_JUCE_DEFINITIONS})
+    target_link_libraries(overgrow_render_clip
+        PRIVATE
+            overgrow_core
+            OvergrowStarterData
+            ${OVERGROW_JUCE_MODULES}
+            juce::juce_recommended_config_flags
+            juce::juce_recommended_warning_flags
+    )
+endif()
+
+#==============================================================================
 # UI screenshots and paint timings (run by hand: overgrow_garden_shots <output dir>).
 if(OVERGROW_BUILD_TESTS)
     juce_add_console_app(overgrow_garden_shots PRODUCT_NAME "overgrow_garden_shots")
     target_sources(overgrow_garden_shots PRIVATE tools/GardenShots.cpp ${OVERGROW_PLUGIN_SOURCES})
-    target_include_directories(overgrow_garden_shots PRIVATE Source/plugin Source/sources)
+    target_include_directories(overgrow_garden_shots PRIVATE Source/plugin Source/sources "${OVERGROW_GENERATED_DIR}")
     target_compile_definitions(overgrow_garden_shots PRIVATE ${OVERGROW_JUCE_DEFINITIONS})
     target_link_libraries(overgrow_garden_shots
         PRIVATE

@@ -21,10 +21,11 @@ overgrow::SampleLibrary::Settings librarySettings()
 } // namespace
 
 //==============================================================================
-OvergrowAudioProcessor::OvergrowAudioProcessor()
+OvergrowAudioProcessor::OvergrowAudioProcessor (std::shared_ptr<overgrow::Licence> licenceToUse)
     : AudioProcessor (BusesProperties()
                           .withInput ("Input", juce::AudioChannelSet::stereo(), true)
                           .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
+      licence (std::move (licenceToUse)),
       apvts (*this, nullptr, "OvergrowState", overgrow::params::createLayout())
 {
     using namespace overgrow::params;
@@ -112,6 +113,8 @@ void OvergrowAudioProcessor::prepareToPlay (double sampleRate, int)
     scratch.setSize (3, kMaxChunk, false, true, false);
     library->setTargetSampleRate (sampleRate);
     wetGainStep = static_cast<float> (1.0 / (kBypassFadeSec * sampleRate));
+    if (licence->isLocked())
+        wetGain = 0.0f; // nothing to fade out: it hasn't played yet
 }
 
 void OvergrowAudioProcessor::releaseResources()
@@ -189,15 +192,16 @@ void OvergrowAudioProcessor::render (juce::AudioBuffer<float>& buffer, bool bypa
             buffer.clear (ch, 0, numFrames);
     }
 
-    // Bypassed and already faded out: just the dry signal (the engine rests).
-    if (bypassed && wetGain <= 0.0f)
+    // Bypassed (or the trial is over) and already faded out: just the dry signal (the engine rests).
+    const bool silent = bypassed || licence->isLocked();
+    if (silent && wetGain <= 0.0f)
         return;
 
-    const float wetTarget = bypassed ? 0.0f : 1.0f;
+    const float wetTarget = silent ? 0.0f : 1.0f;
 
     updateEngineParams();
 
-    generatorSource->setEnabled (pAiSounds->load() > 0.5f);
+    generatorSource->setEnabled (pAiSounds->load() > 0.5f && licence->aiAllowed());
     if (auto* playHead = getPlayHead())
         if (const auto position = playHead->getPosition())
             generatorSource->setHostPlaying (position->getIsPlaying());

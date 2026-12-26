@@ -1,0 +1,11 @@
+// How this build sells itself: filled in by CMake (see "Trial and licence key" in CMakeLists.txt).
+// None of it is secret: these ids are public, and end up in every copy of the plugin.
+#pragma once
+
+#cmakedefine01 OVERGROW_LICENSING
+#define OVERGROW_TRIAL_DAYS @OVERGROW_TRIAL_DAYS@
+#define OVERGROW_KEY_SERVER "@OVERGROW_KEY_SERVER@"
+#define OVERGROW_POLAR_ORG "@OVERGROW_POLAR_ORG@"
+#define OVERGROW_POLAR_CLASSIC "@OVERGROW_POLAR_CLASSIC@"
+#define OVERGROW_POLAR_GENERATIVE "@OVERGROW_POLAR_GENERATIVE@"
+#define OVERGROW_BUY_URL "@OVERGROW_BUY_URL@"

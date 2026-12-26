@@ -4,6 +4,7 @@
 #include <juce_gui_basics/juce_gui_basics.h>
 
 #include "GardenScene.h"
+#include "LicencePanel.h"
 #include "PluginProcessor.h"
 
 #include <array>
@@ -38,7 +39,7 @@ private:
 
 /**
     Layout:
-        header        title, AI sounds, presets
+        header        title, AI sounds, presets (and the trial, in the version that is sold)
         garden        the animated scene (GardenScene)
         left card     the big Overgrow flower, and "fuck it up" (a grumpy little storm cloud) under it
         right card    tabs: sound (layers + character) / nature (EQ + field recordings) / feel
@@ -124,6 +125,9 @@ private:
     void renderBackground (float scale);
     void drawSnail (juce::Graphics&, juce::Rectangle<float> area);
     void drawHedgehog (juce::Graphics&, juce::Rectangle<float> area, float awake);
+
+    LicenceChip licenceChip;     // hidden, like the panel, in builds without licensing
+    LicencePanel licencePanel;
 
     juce::Rectangle<int> leftCard, rightCard, chaosArea, meterArea, statusArea, snailArea, hedgehogArea;
     float hedgehogAwake = 0.0f;
