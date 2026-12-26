@@ -163,7 +163,6 @@ private:
     Record record_;
     juce::Time fileTime_;
     juce::int64 fileSize_ = -1;
-    double nextRefreshMs_ = 0.0;
     bool busy_ = false;
     juce::String message_;
     bool failed_ = false;
