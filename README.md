@@ -476,6 +476,11 @@ There are three test programs:
 `overgrow_render_clip in.wav out.wav overgrow=0.7` runs a recording through the
 plugin without a DAW. The site's before/after clips are made with it.
 
+`python3 tools/make_demo_video.py my_loop.wav demo.mp4` makes a 20-second demo
+video from a loop of yours, the same way: the plugin's own window and sound,
+somebody turning up the flower, then the cloud. The film on the site is the
+`--window` version of it. It needs ffmpeg, Pillow and numpy.
+
 ### Releasing a new version
 
 1. Raise the version in `project(...)` at the top of `CMakeLists.txt`, and push.

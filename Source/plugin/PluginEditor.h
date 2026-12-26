@@ -59,6 +59,9 @@ public:
     /** For tools/GardenShots: drives the garden by hand (offline there is no timer). */
     GardenScene& gardenForTesting() noexcept { return garden; }
 
+    /** Everything that moves goes on for this long. The timer's job, or a film's (tools/RenderClip.cpp). */
+    void tick (float seconds);
+
 private:
     struct Knob
     {

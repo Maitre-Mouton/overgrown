@@ -53,7 +53,7 @@ juce::Font hand (float size, bool bold)
     static const juce::String family = []
     {
         const auto names = juce::Font::findAllTypefaceNames();
-        for (const char* candidate : { "Chalkboard SE", "Noteworthy", "Comic Sans MS", "Marker Felt" })
+        for (const char* candidate : { "Chalkboard SE", "Noteworthy", "Comic Sans MS", "Marker Felt", "Comic Neue" })
             if (names.contains (candidate))
                 return juce::String (candidate);
         return juce::String();

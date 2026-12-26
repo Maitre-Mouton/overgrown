@@ -986,13 +986,17 @@ void OvergrowAudioProcessorEditor::resized()
 //==============================================================================
 void OvergrowAudioProcessorEditor::timerCallback()
 {
+    const double now = juce::Time::getMillisecondCounterHiRes();
+    const auto seconds = static_cast<float> ((now - lastTick) / 1000.0);
+    lastTick = now;
+    tick (seconds);
+}
+
+void OvergrowAudioProcessorEditor::tick (float seconds)
+{
     using namespace overgrow::params;
     const auto& t = audioProcessor.getTelemetry();
     constexpr auto relaxed = std::memory_order_relaxed;
-
-    const double now = juce::Time::getMillisecondCounterHiRes();
-    const auto dt = static_cast<float> ((now - lastTick) / 1000.0);
-    lastTick = now;
 
     const float env = t.envelope.load (relaxed);
     const float db = env > 1.0e-6f ? 20.0f * std::log10 (env) : -120.0f;
@@ -1044,7 +1048,7 @@ void OvergrowAudioProcessorEditor::timerCallback()
     in.aiOn = param (kAiSounds) > 0.5f;
     for (int p = 0; p < 3; ++p)
         in.aiMade[p] = t.budgetedReceived[p].load (relaxed);
-    garden.advance (dt, in);
+    garden.advance (seconds, in);
 
     // "Fuck It Up": how bad it is, and the storm cloud's lines boil while it is up.
     const int percent = showChaosAmount (in.chaos);
