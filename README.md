@@ -485,8 +485,9 @@ somebody turning up the flower, then the cloud. The film on the site is the
 ### Releasing a new version
 
 1. Raise the version in `project(...)` at the top of `CMakeLists.txt`, and push.
-   [GitHub](.github/workflows/mac-installer.yml) builds it, runs the tests and
-   `auval`, and keeps the installer with the run, under Artifacts.
+   [GitHub](.github/workflows/mac-installer.yml) builds it, runs the tests,
+   `auval` and [pluginval](https://github.com/Tracktion/pluginval) (on the Intel
+   half too), and keeps the installer with the run, under Artifacts.
 2. Try it in a DAW, then put it where people download it. A beta is a release on
    GitHub tagged like `v0.3.0-beta`: everyone who has an older beta sees a button
    the next time they open the plugin, so upload the installer before publishing.
