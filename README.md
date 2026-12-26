@@ -453,7 +453,8 @@ Configure options:
 - `-DOVERGROW_UPDATE_URL=https://.../version.json`: where the site's
   [`version.json`](site/version.json) is. The plugin reads it when its window
   opens (then once a day while the DAW stays open), and shows a button if a newer
-  version is out. Off by default.
+  version is out. Off by default. The betas read GitHub's list of releases
+  instead, see the [workflow](.github/workflows/mac-installer.yml).
 - `-DOVERGROW_STARTER_DIR=/path/to/sounds`: other built-in sounds. Outside macOS,
   JUCE can't read the kit's `.m4a` files: point this at a `.wav` copy.
 
@@ -468,7 +469,7 @@ There are three test programs:
 - `overgrow_core_tests`: unit tests of the DSP core, without JUCE.
 - `overgrow_licence_tests`: the trial, the licence key and the update notice,
   against a made-up key server, website and clock. `--live` also asks the real key
-  server about a key that doesn't exist.
+  server about a key that doesn't exist, and GitHub for the latest release.
 - `overgrow_render_test`: an offline render through the real processor and
   loader thread. It fails on any heap activity inside `processBlock()`, and
   covers the generator pantry with the fake backend.
@@ -486,9 +487,11 @@ somebody turning up the flower, then the cloud. The film on the site is the
 1. Raise the version in `project(...)` at the top of `CMakeLists.txt`, and push.
    [GitHub](.github/workflows/mac-installer.yml) builds it, runs the tests and
    `auval`, and keeps the installer with the run, under Artifacts.
-2. Try it in a DAW, then put it where people download it.
-3. Last, set the same version in `site/version.json` and put the site online.
-   Everyone sees the button the next time they open the plugin.
+2. Try it in a DAW, then put it where people download it. A beta is a release on
+   GitHub tagged like `v0.3.0-beta`: everyone who has an older beta sees a button
+   the next time they open the plugin, so upload the installer before publishing.
+3. For the version that is sold, the button comes last: set the same version in
+   `site/version.json` and put the site online.
 
 ## Architecture
 

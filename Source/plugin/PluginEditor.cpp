@@ -895,8 +895,10 @@ void OvergrowAudioProcessorEditor::resized()
     header.removeFromRight (10);
     aiButton.setBounds (header.removeFromRight (160).withSizeKeepingCentre (160, 34));
 
-    licenceChip.setBounds (kMargin + 200, 15, 330, 32);
     updateButton.setBounds (aiButton.getX() - 126, 14, 116, 32);
+    const int chipX = kMargin + 200;
+    const int chipEnd = (updateButton.isVisible() ? updateButton.getX() : aiButton.getX()) - 10;
+    licenceChip.setBounds (chipX, 15, chipEnd - chipX, 32);
     licencePanel.setBounds (getLocalBounds());
 
     garden.setBounds (area.removeFromTop (252)); // the top 14 px are a margin for the washi tape
@@ -1085,8 +1087,13 @@ void OvergrowAudioProcessorEditor::refreshStatus()
     auto& updates = audioProcessor.getUpdates();
     updates.refresh();
     const auto newer = updates.newer();
+    const bool isOut = newer.isNotEmpty() && licence.getStatus().mode != overgrow::Licence::Mode::TrialOver;
     updateButton.setButtonText (newer + " is out");
-    updateButton.setVisible (newer.isNotEmpty() && licence.getStatus().mode != overgrow::Licence::Mode::TrialOver);
+    if (isOut != updateButton.isVisible())
+    {
+        updateButton.setVisible (isOut);
+        resized(); // the tagline makes room for it
+    }
 
     // The AI generator, in a few words.
     {

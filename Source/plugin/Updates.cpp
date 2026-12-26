@@ -28,12 +28,25 @@ juce::int64 rank (const juce::String& version)
     }
     return number;
 }
+
+/** The version in the website's { "version": "0.3.0" }, or in GitHub's releases, newest first: [ { "tag_name": "v0.3.0-beta" } ]. */
+juce::String versionIn (const juce::String& answer)
+{
+    const auto json = juce::JSON::parse (answer);
+    if (! json.isArray())
+        return json["version"].toString();
+    const auto tag = json.size() > 0 ? json[0]["tag_name"].toString() : juce::String();
+    return tag.trimCharactersAtStart ("v").upToFirstOccurrenceOf ("-", false, false);
+}
 } // namespace
 
 Updates::Options Updates::Options::fromBuild()
 {
     Options o;
+   #if ! OVERGROW_OFFLINE // the tests and tools
     o.url = OVERGROW_UPDATE_URL;
+   #endif
+    o.page = OVERGROW_UPDATE_PAGE;
     o.current = OVERGROW_VERSION;
     return o;
 }
@@ -70,7 +83,7 @@ juce::String Updates::newer() const
 
 juce::String Updates::page() const
 {
-    return options_.url.upToLastOccurrenceOf ("/", true, false) + "#updates";
+    return options_.page.isNotEmpty() ? options_.page : options_.url.upToLastOccurrenceOf ("/", true, false) + "#updates";
 }
 
 void Updates::refresh()
@@ -113,7 +126,7 @@ void Updates::look()
     {
         juce::MemoryOutputStream body;
         body.writeFromInputStream (*request_, kMaxReplyBytes);
-        answer_ = juce::JSON::parse (body.toUTF8())["version"].toString();
+        answer_ = versionIn (body.toUTF8());
     }
     busy_ = false;
 }

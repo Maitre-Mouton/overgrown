@@ -542,6 +542,25 @@ void testUpdateNotice()
         check (site.visits == before + 3 && updates.newer().isEmpty(), "this is the latest version: nothing to say");
     }
     {
+        // The betas: GitHub's list of releases.
+        auto github = o;
+        github.page = "https://github.com/someone/overgrown/releases";
+        const auto seen = [&] (const char* releases)
+        {
+            site.answer (200, releases);
+            Updates updates (github);
+            lookAround (updates);
+            return updates.newer();
+        };
+        check (seen (R"([ { "tag_name": "v0.3.0-beta", "name": "Overgrown 0.3.0 beta", "draft": false, "prerelease": true, "body": "version 9.9.9" } ])") == "0.3.0",
+               "a new beta on GitHub");
+        check (seen (R"([ { "tag_name": "v1.0" }, { "tag_name": "v0.3.0-beta" } ])") == "1.0", "the newest one comes first");
+        check (seen (R"([ { "tag_name": "v0.2.0-beta" } ])").isEmpty() && seen (R"([ { "tag_name": "v0.1.1-beta" } ])").isEmpty(), "this beta, or the one before: nothing to say");
+        check (seen ("[]").isEmpty() && seen (R"([ "v0.3.0" ])").isEmpty() && seen (R"([ { "tag_name": "more-birds" } ])").isEmpty() && seen (R"([ {} ])").isEmpty(),
+               "no release, or something else entirely: nothing either");
+        check (Updates (github).page() == github.page, "the button leads to the releases");
+    }
+    {
         site.hang = true;
         const int before = site.visits;
         auto updates = std::make_unique<Updates> (o);
@@ -579,6 +598,18 @@ void testLive()
         std::this_thread::sleep_for (std::chrono::milliseconds (1));
     const auto s = licence.getStatus();
     check (s.failed && s.message.contains ("doesn't exist"), "a made-up key is refused: " + s.message);
+
+    section ("The real releases");
+    Updates::Options u;
+    u.url = "https://api.github.com/repos/Maitre-Mouton/overgrown/releases?per_page=1";
+    u.current = "0.0.1";
+    Updates updates (u);
+    for (int i = 0; i < 20000 && updates.newer().isEmpty(); ++i)
+    {
+        updates.refresh();
+        std::this_thread::sleep_for (std::chrono::milliseconds (1));
+    }
+    check (updates.newer().isNotEmpty(), "the latest one on GitHub: " + updates.newer());
 }
 } // namespace
 

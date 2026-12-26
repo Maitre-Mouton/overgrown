@@ -72,8 +72,11 @@ void LicenceChip::paintButton (juce::Graphics& g, bool isMouseOver, bool isButto
     const bool pill = mode == Licence::Mode::Trial || mode == Licence::Mode::TrialOver;
     if (! pill)
     {
+        // A little smaller if that's what it takes to fit.
+        auto font = hand (15.0f);
+        const float room = static_cast<float> (getWidth()) / juce::GlyphArrangement::getStringWidth (font, text);
         g.setColour (isMouseOver ? palette::ink : palette::inkSoft);
-        g.setFont (hand (15.0f));
+        g.setFont (font.withHeight (font.getHeight() * juce::jmin (1.0f, room)));
         g.drawText (text, getLocalBounds(), juce::Justification::centredLeft);
         return;
     }

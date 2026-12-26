@@ -381,6 +381,13 @@ void testLicence (const juce::File& outDir, const juce::File& sounds, double sam
                     return button;
         return nullptr;
     };
+    const auto coversSomething = [] (juce::AudioProcessorEditor& editor, juce::Component* notice)
+    {
+        for (auto* child : editor.getChildren())
+            if (child != notice && child->isVisible() && notice != nullptr && child->getBounds().intersects (notice->getBounds()))
+                return true;
+        return false;
+    };
     const auto makePlugin = [&] (std::shared_ptr<Licence> licence)
     {
         auto plugin = std::make_unique<OvergrowAudioProcessor> (std::move (licence), std::make_shared<overgrow::Updates> (news));
@@ -409,7 +416,8 @@ void testLicence (const juce::File& outDir, const juce::File& sounds, double sam
         std::unique_ptr<juce::AudioProcessorEditor> editor (plugin->createEditor());
         auto* panel = panelOf (*editor);
         check (panel != nullptr && ! panel->isVisible(), "trial: the plugin opens as usual, nothing in the way");
-        check (noticeOf (*editor) != nullptr && noticeOf (*editor)->isVisible(), "trial: a button says a newer version is out");
+        check (noticeOf (*editor) != nullptr && noticeOf (*editor)->isVisible() && ! coversSomething (*editor, noticeOf (*editor)),
+               "trial: a button says a newer version is out, next to the rest");
         shoot (*editor, "licence_trial.png");
         if (panel != nullptr)
             panel->setVisible (true);
@@ -440,6 +448,8 @@ void testLicence (const juce::File& outDir, const juce::File& sounds, double sam
         editor.reset (plugin->createEditor());
         panel = panelOf (*editor);
         check (panel != nullptr && ! panel->isVisible(), "unlocked: nothing in the way");
+        check (noticeOf (*editor) != nullptr && noticeOf (*editor)->isVisible() && ! coversSomething (*editor, noticeOf (*editor)),
+               "unlocked: the tagline makes room for the newer version");
         shoot (*editor, "update_notice.png");
         if (panel != nullptr)
             panel->setVisible (true);

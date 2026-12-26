@@ -28,7 +28,8 @@ set(OVERGROW_POLAR_CLASSIC "" CACHE STRING "Polar id of the licence key benefit 
 set(OVERGROW_POLAR_GENERATIVE "" CACHE STRING "Polar id of the licence key benefit of the Generative Edition")
 set(OVERGROW_BUY_URL "" CACHE STRING "The page the plugin's buy button opens")
 # When a newer version is out, a button in the window says so (Source/plugin/Updates.h). Empty: it never looks.
-set(OVERGROW_UPDATE_URL "" CACHE STRING "Where the site's version.json is, e.g. https://example.com/version.json")
+set(OVERGROW_UPDATE_URL "" CACHE STRING "What it reads: the site's version.json, or https://api.github.com/repos/<owner>/<name>/releases?per_page=1")
+set(OVERGROW_UPDATE_PAGE "" CACHE STRING "The page that button opens. Empty: the one version.json sits next to")
 if(OVERGROW_LICENSING)
     foreach(setting IN ITEMS KEY_SERVER POLAR_ORG POLAR_CLASSIC POLAR_GENERATIVE BUY_URL UPDATE_URL)
         if(NOT OVERGROW_${setting})
@@ -188,7 +189,7 @@ if(OVERGROW_BUILD_TESTS)
     juce_add_console_app(overgrow_licence_tests PRODUCT_NAME "overgrow_licence_tests")
     target_sources(overgrow_licence_tests PRIVATE tests/LicenceTests.cpp Source/plugin/Licence.cpp Source/plugin/Updates.cpp)
     target_include_directories(overgrow_licence_tests PRIVATE Source/plugin "${OVERGROW_GENERATED_DIR}")
-    target_compile_definitions(overgrow_licence_tests PRIVATE ${OVERGROW_JUCE_DEFINITIONS})
+    target_compile_definitions(overgrow_licence_tests PRIVATE ${OVERGROW_JUCE_DEFINITIONS} OVERGROW_OFFLINE=1)
     target_link_libraries(overgrow_licence_tests
         PRIVATE
             juce::juce_core
@@ -203,7 +204,7 @@ if(OVERGROW_BUILD_TESTS)
     juce_add_console_app(overgrow_render_test PRODUCT_NAME "overgrow_render_test")
     target_sources(overgrow_render_test PRIVATE tests/RenderTest.cpp ${OVERGROW_PLUGIN_SOURCES})
     target_include_directories(overgrow_render_test PRIVATE Source/plugin Source/sources "${OVERGROW_GENERATED_DIR}")
-    target_compile_definitions(overgrow_render_test PRIVATE ${OVERGROW_JUCE_DEFINITIONS})
+    target_compile_definitions(overgrow_render_test PRIVATE ${OVERGROW_JUCE_DEFINITIONS} OVERGROW_OFFLINE=1)
     target_link_libraries(overgrow_render_test
         PRIVATE
             overgrow_core
@@ -221,7 +222,7 @@ if(OVERGROW_BUILD_TESTS)
     juce_add_console_app(overgrow_render_clip PRODUCT_NAME "overgrow_render_clip")
     target_sources(overgrow_render_clip PRIVATE tools/RenderClip.cpp ${OVERGROW_PLUGIN_SOURCES})
     target_include_directories(overgrow_render_clip PRIVATE Source/plugin Source/sources "${OVERGROW_GENERATED_DIR}")
-    target_compile_definitions(overgrow_render_clip PRIVATE ${OVERGROW_JUCE_DEFINITIONS})
+    target_compile_definitions(overgrow_render_clip PRIVATE ${OVERGROW_JUCE_DEFINITIONS} OVERGROW_OFFLINE=1)
     target_link_libraries(overgrow_render_clip
         PRIVATE
             overgrow_core
@@ -238,7 +239,7 @@ if(OVERGROW_BUILD_TESTS)
     juce_add_console_app(overgrow_garden_shots PRODUCT_NAME "overgrow_garden_shots")
     target_sources(overgrow_garden_shots PRIVATE tools/GardenShots.cpp ${OVERGROW_PLUGIN_SOURCES})
     target_include_directories(overgrow_garden_shots PRIVATE Source/plugin Source/sources "${OVERGROW_GENERATED_DIR}")
-    target_compile_definitions(overgrow_garden_shots PRIVATE ${OVERGROW_JUCE_DEFINITIONS})
+    target_compile_definitions(overgrow_garden_shots PRIVATE ${OVERGROW_JUCE_DEFINITIONS} OVERGROW_OFFLINE=1)
     target_link_libraries(overgrow_garden_shots
         PRIVATE
             overgrow_core
