@@ -53,6 +53,18 @@ jobs:
           killall -9 AudioComponentRegistrar || true
           auval -v aufx Ogrw Ovgr
 
+      # Loads it, opens and closes its window and moves every knob from several threads, like the worst DAW would.
+      - name: Check the VST3 and the Audio Unit with pluginval
+        run: |
+          mkdir pluginval && cd pluginval
+          curl -fsSLO https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_macOS.zip
+          echo "3c4c533bda0c5059eea3ddaea752d757ee2025041f0f47e6bcb0e87f6082b29f  pluginval_macOS.zip" | shasum -a 256 -c
+          unzip -q pluginval_macOS.zip
+          for plugin in "$GITHUB_WORKSPACE/build-release/Overgrow_artefacts/Release/VST3/Overgrown.vst3" \
+                        ~/Library/Audio/Plug-Ins/Components/Overgrown.component; do
+            pluginval.app/Contents/MacOS/pluginval --strictness-level 10 --validate-in-process --timeout-ms 120000 --validate "$plugin"
+          done
+
       - name: Make the installer
         run: |
           tools/make_installer.sh build-release
