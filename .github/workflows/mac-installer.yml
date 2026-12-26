@@ -1,5 +1,6 @@
 # Builds Overgrown for the Mac (VST3 + AU, Apple Silicon and Intel), runs every test and Apple's own
-# check of the Audio Unit, and makes the installer. The .dmg is kept with the run, under Artifacts.
+# check of the Audio Unit, and makes the installer. The .dmg and pictures of the window are kept with the
+# run, under Artifacts.
 name: Mac installer
 
 on:
@@ -36,6 +37,13 @@ jobs:
 
       - name: Test
         run: ctest --test-dir build-release --output-on-failure -j 3
+
+      # What the window looks like with the Mac's own fonts, as the render test draws it.
+      - uses: actions/upload-artifact@v4
+        if: success() || failure()
+        with:
+          name: screenshots
+          path: build-release/*.png
 
       - name: Check the Audio Unit with auval
         run: |
