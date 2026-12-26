@@ -1,0 +1,58 @@
+# Builds Overgrown for the Mac (VST3 + AU, Apple Silicon and Intel), runs every test and Apple's own
+# check of the Audio Unit, and makes the installer. The .dmg is kept with the run, under Artifacts.
+name: Mac installer
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, main-5gmjg0]
+    paths:
+      - .github/workflows/mac-installer.yml
+      - CMakeLists.txt
+      - Resources/**
+      - Source/**
+      - tests/**
+      - tools/make_installer.sh
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-installer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: |
+          cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64"
+          cmake --build build-release -j "$(sysctl -n hw.logicalcpu)" --target \
+            Overgrow_VST3 Overgrow_AU overgrow_core_tests overgrow_licence_tests overgrow_render_test
+
+      - name: Test
+        run: ctest --test-dir build-release --output-on-failure -j 3
+
+      - name: Check the Audio Unit with auval
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          ditto build-release/Overgrow_artefacts/Release/AU/Overgrown.component \
+            ~/Library/Audio/Plug-Ins/Components/Overgrown.component
+          killall -9 AudioComponentRegistrar || true
+          auval -v aufx Ogrw Ovgr
+
+      - name: Make the installer
+        run: |
+          tools/make_installer.sh build-release
+          shasum -a 256 dist/*.dmg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-installer
+          path: dist/*.dmg
+          if-no-files-found: error
+          compression-level: 0
