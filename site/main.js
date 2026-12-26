@@ -155,6 +155,7 @@ function follow() {
 
 function startHearing(at = 0) {
   stopCurrent();
+  hushFilm();
   const old = sets[take.name];
   if (old && !canSkipTo(old.dry, at) && MODES.every((m) => whole[pathOf(take, m)])) { // started before the files were all here
     MODES.forEach((m) => old[m].pause());
@@ -225,6 +226,7 @@ document.querySelectorAll(".critter").forEach((button) => {
     const wasThis = current && current.button === button;
     stopCurrent();
     stopHearing();
+    hushFilm();
     if (wasThis) return;
     const audio = sound(button.dataset.sound);
     if (document.body.classList.contains("chaos")) {
@@ -271,6 +273,32 @@ toggle.addEventListener("click", () => {
   setMode(mode === "chaos" ? "grown" : "chaos");
 });
 
+// ---- The film at the top: the plugin at work on the guitar loop. It runs by itself while it's on screen, silently,
+// unless someone would rather have less motion or less data. The button starts it over with its sound. ----
+const film = document.getElementById("film");
+const filmSound = document.getElementById("film-sound");
+
+function hushFilm() {
+  film.muted = true;
+  filmSound.querySelector("span").textContent = "watch with sound";
+}
+
+film.addEventListener("playing", () => film.parentElement.classList.add("filming"));
+filmSound.addEventListener("click", () => {
+  if (!film.muted && !film.paused) { hushFilm(); return; }
+  stopCurrent();
+  stopHearing();
+  if (mode === "chaos") setMode("grown");
+  film.currentTime = 0;
+  film.muted = false;
+  filmSound.querySelector("span").textContent = "sound off";
+  film.play().catch(hushFilm);
+});
+new IntersectionObserver(([entry]) => {
+  if (!entry.isIntersecting) film.pause();
+  else if (!calmMotion.matches && !(navigator.connection || {}).saveData) film.play().catch(() => {});
+}, { threshold: 0.25 }).observe(film);
+
 // ---- Buying: every "buy" button opens the edition chooser over the blurred page. ----
 const chooser = document.getElementById("buy");
 const videos = [];
@@ -279,6 +307,7 @@ function openChooser() {
   if (chooser.open) return;
   stopCurrent();
   stopHearing();
+  hushFilm();
   chooser.showModal();
   history.replaceState(null, "", "#buy");
 }

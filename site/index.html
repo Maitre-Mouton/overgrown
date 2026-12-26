@@ -78,6 +78,9 @@
     <span class="tape tape-butter" aria-hidden="true"></span>
     <img id="shot" src="img/editor.jpg" width="920" height="730"
          alt="The Overgrown plugin: a hand-drawn garden with a tree, a pond and a smiling sun, over a big flower-shaped knob and two rows of pastel knobs.">
+    <!-- Made with tools/make_demo_video.py, from the guitar loop of "hear it grow". Runs without a sound until someone asks. -->
+    <video id="film" src="videos/overgrown.mp4" preload="none" muted loop playsinline aria-hidden="true"></video>
+    <button id="film-sound" class="btn btn-small btn-butter" type="button"><span>watch with sound</span></button>
   </figure>
 </section>
 
@@ -255,7 +258,7 @@
   <h2 id="chooser-title">pick your edition.</h2>
   <div class="eds">
     <article class="ed card">
-      <div class="media" data-video="">
+      <div class="media" data-video="videos/overgrown.mp4">
         <img src="img/editor.jpg" width="920" height="730" alt="The Overgrown plugin window.">
         <span class="watch" aria-hidden="true">&#9654; demo</span>
       </div>
