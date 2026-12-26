@@ -1,6 +1,7 @@
 #include "KeyResonator.h"
 
 #include <algorithm>
+#include <iterator>
 #include <cmath>
 
 namespace overgrow
