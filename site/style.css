@@ -1,4 +1,7 @@
 /* Overgrown: the plugin's palette and hand-drawn look (Source/plugin/Doodle.h). */
+/* Macs and iPhones come with the plugin's handwriting. Everyone else gets this one (free to share: fonts/OFL.txt). */
+@font-face { font-family: "Comic Neue"; font-weight: 400; font-display: swap; src: url("fonts/comic-neue-regular.woff2") format("woff2"); }
+@font-face { font-family: "Comic Neue"; font-weight: 700; font-display: swap; src: url("fonts/comic-neue-bold.woff2") format("woff2"); }
 :root {
   --ink: #4a3a33;
   --ink-soft: #8a7569;
@@ -23,7 +26,7 @@
   --gold: #f4c95d;
   --gold-deep: #d9a43c;
   --gold-ink: #6b4a16;
-  --hand: "Chalkboard SE", "Chalkboard", "Noteworthy", "Comic Sans MS", "Comic Neue", cursive;
+  --hand: "Chalkboard SE", "Chalkboard", "Comic Neue", sans-serif;
   --line: 2.5px;
 }
 
