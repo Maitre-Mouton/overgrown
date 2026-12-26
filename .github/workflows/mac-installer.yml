@@ -68,6 +68,17 @@ jobs:
             pluginval.app/Contents/MacOS/pluginval --strictness-level 10 --validate-in-process --timeout-ms 120000 --validate "$plugin"
           done
 
+      # Everything above ran the Apple Silicon half. Rosetta runs the Intel one.
+      - name: Check the Intel half
+        run: |
+          arch -x86_64 /usr/bin/true || softwareupdate --install-rosetta --agree-to-license
+          mkdir intel
+          arch -x86_64 build-release/overgrow_core_tests
+          arch -x86_64 build-release/overgrow_licence_tests_artefacts/Release/overgrow_licence_tests
+          arch -x86_64 build-release/overgrow_render_test_artefacts/Release/overgrow_render_test Sounds intel
+          arch -x86_64 pluginval/pluginval.app/Contents/MacOS/pluginval --strictness-level 10 --validate-in-process \
+            --timeout-ms 120000 --validate "$GITHUB_WORKSPACE/build-release/Overgrow_artefacts/Release/VST3/Overgrown.vst3"
+
       - name: Make the installer
         run: |
           tools/make_installer.sh build-release
