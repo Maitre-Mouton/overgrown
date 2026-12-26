@@ -21,8 +21,29 @@ if (NEWSLETTER.action) {
   letter.hidden = false;
 }
 
+// ---- Sounds are fetched whole once their section gets close. Straight from their address they can only be
+// skipped through, and in Safari only be played at all, if the host serves files in pieces. ----
+const whole = {}; // path -> object URL, once the file is here
+function fetchWhole(paths) {
+  if (location.protocol === "file:") return;
+  paths.filter((path) => !(path in whole)).forEach((path) => {
+    whole[path] = "";
+    fetch(path).then((r) => (r.ok ? r.blob() : null)).then((blob) => { if (blob) whole[path] = URL.createObjectURL(blob); }, () => {});
+  });
+}
+const sound = (path) => new Audio(whole[path] || path);
+const canSkipTo = (audio, at) => audio.seekable.length > 0 && audio.seekable.end(audio.seekable.length - 1) >= at;
+const whenClose = (section, paths) => {
+  const watcher = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    watcher.disconnect();
+    fetchWhole(paths);
+  }, { rootMargin: "500px" });
+  watcher.observe(section);
+};
+
 // ---- Before / after: one track, three ways, always in the same place in the music. ----
-// Files: hear/<name>-dry, -grown and -chaos.m4a, made with overgrow_render_clip (see the README), all the same length.
+// Files: hear/<name>-dry, -grown and -chaos.mp3, made with overgrow_render_clip (see the README), all the same length.
 // stems: how loud the track is along the way, 0 to 9. blooms: how much Overgrown adds there.
 const TAKES = [
   { name: "guitar", stems: "998877877566889877899877888865799986500000000000", blooms: "012677676567789667556886667876656766777654441110" },
@@ -85,10 +106,11 @@ function drawStems() {
 }
 
 const playing = () => sets[take.name] && !sets[take.name].dry.paused;
+const pathOf = (t, m) => `hear/${t.name}-${m}.mp3`;
 
 function audioFor(t) {
   return (sets[t.name] ??= Object.fromEntries(MODES.map((m) => {
-    const audio = new Audio(`hear/${t.name}-${m}.m4a`);
+    const audio = sound(pathOf(t, m));
     audio.preload = "auto";
     if (m === "dry") audio.addEventListener("ended", () => stopHearing(true));
     return [m, audio];
@@ -100,7 +122,8 @@ function mix(now = false) {
   const set = sets[take.name];
   if (!set) return;
   const wanted = set[mode], leader = MODES.map((m) => set[m]).find((a) => !a.muted && !a.paused) || set.dry;
-  if (wanted !== leader && Math.abs(wanted.currentTime - leader.currentTime) > 0.04) wanted.currentTime = leader.currentTime + 0.02;
+  const drift = Math.abs(wanted.currentTime - leader.currentTime);
+  if (wanted !== leader && drift > 0.04 && canSkipTo(wanted, leader.currentTime + 0.02)) wanted.currentTime = leader.currentTime + 0.02;
   wanted.muted = false;
   cancelAnimationFrame(fade);
   const start = performance.now(), from = MODES.map((m) => set[m].volume);
@@ -132,11 +155,24 @@ function follow() {
 
 function startHearing(at = 0) {
   stopCurrent();
+  const old = sets[take.name];
+  if (old && !canSkipTo(old.dry, at) && MODES.every((m) => whole[pathOf(take, m)])) { // started before the files were all here
+    MODES.forEach((m) => old[m].pause());
+    delete sets[take.name];
+  }
   const set = audioFor(take);
-  MODES.forEach((m) => { set[m].currentTime = at; set[m].muted = m !== mode; set[m].volume = m === mode ? 1 : 0; });
+  MODES.forEach((m) => {
+    if (Math.abs(set[m].currentTime - at) > 0.04) set[m].currentTime = at;
+    set[m].muted = m !== mode;
+    set[m].volume = m === mode ? 1 : 0;
+  });
+  fetchWhole(TAKES.flatMap((t) => MODES.map((m) => pathOf(t, m)))); // the other tracks, likely next
   hear.classList.add("playing");
   playButton.setAttribute("aria-label", "Pause");
-  Promise.all(MODES.map((m) => set[m].play())).then(() => { mix(true); follow(); }, () => stopHearing());
+  Promise.all(MODES.map((m) => set[m].play())).then(() => { mix(true); follow(); }, () => {
+    stopHearing();
+    delete sets[take.name]; // the next click starts from fresh ones
+  });
 }
 
 function stopHearing(rewind = false) {
@@ -170,6 +206,7 @@ stems.addEventListener("click", (event) => {
   startHearing(duration ? ((event.clientX - box.left) / box.width) * duration : 0);
 });
 drawStems();
+whenClose(hear, MODES.map((m) => pathOf(take, m)));
 
 // ---- The sound garden: tap a critter to hear it, tap again to stop. ----
 let current = null; // { button, audio }
@@ -189,7 +226,7 @@ document.querySelectorAll(".critter").forEach((button) => {
     stopCurrent();
     stopHearing();
     if (wasThis) return;
-    const audio = new Audio(button.dataset.sound);
+    const audio = sound(button.dataset.sound);
     if (document.body.classList.contains("chaos")) {
       audio.preservesPitch = false;
       audio.playbackRate = 0.55 + Math.random() * 1.1; // tape gone wrong
@@ -201,6 +238,7 @@ document.querySelectorAll(".critter").forEach((button) => {
     audio.play().catch(stopCurrent);
   });
 });
+whenClose(document.getElementById("listen"), [...document.querySelectorAll(".critter")].map((button) => button.dataset.sound));
 
 // ---- Fuck it up: every hand-drawn line boils and the screenshot goes wild. ----
 const toggle = document.getElementById("chaos-toggle");
