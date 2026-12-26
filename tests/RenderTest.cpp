@@ -1121,6 +1121,8 @@ int main (int argc, char* argv[])
         check (status.state == overgrow::GeneratorSource::State::NotInstalled,
                "generator state: " + overgrow::GeneratorSource::stateName (status.state));
         check (! pantryRoot.getChildFile ("daemon.log").exists(), "nothing launched without an installed generator");
+        // It counts once it is heard, and it takes a moment to fade in: longer than the demand file on a slow machine.
+        renderUntil (rg, true, 10.0, [&] { return tel.spentCount[kBedPool].load() >= 1; });
         check (tel.spentCount[kBedPool].load() >= 1, "a fresh bed is used up once it has played (" + juce::String (tel.spentCount[kBedPool].load()) + ")");
 
         gen.reset();
