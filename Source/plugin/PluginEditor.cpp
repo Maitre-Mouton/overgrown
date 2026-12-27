@@ -1083,11 +1083,12 @@ void OvergrowAudioProcessorEditor::refreshStatus()
         aiButton.setAlpha (licence.aiAllowed() ? 1.0f : 0.5f);
     }
 
-    // A newer version. Once the trial is over there is only room for the way to buy.
+    // A newer version. Once the trial is over there is only room for the way to buy, and a beta that is over leads there itself.
     auto& updates = audioProcessor.getUpdates();
     updates.refresh();
     const auto newer = updates.newer();
-    const bool isOut = newer.isNotEmpty() && licence.getStatus().mode != overgrow::Licence::Mode::TrialOver;
+    const auto mode = licence.getStatus().mode;
+    const bool isOut = newer.isNotEmpty() && mode != overgrow::Licence::Mode::TrialOver && mode != overgrow::Licence::Mode::BetaOver;
     updateButton.setButtonText (newer + " is out");
     if (isOut != updateButton.isVisible())
     {

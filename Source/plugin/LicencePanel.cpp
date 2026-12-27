@@ -41,6 +41,7 @@ LicenceChip::LicenceChip() : juce::Button ("licence")
 void LicenceChip::update (const Licence::Status& status)
 {
     juce::String newText, tip;
+    const bool lastWeeks = status.mode == Licence::Mode::Beta && status.daysLeft <= 30.0; // before that a beta keeps quiet
     switch (status.mode)
     {
         case Licence::Mode::Open:
@@ -57,11 +58,20 @@ void LicenceChip::update (const Licence::Status& status)
             newText = "trial over: get Overgrown";
             tip = "The free trial is over. Click to buy Overgrown or to unlock it with your key.";
             break;
+        case Licence::Mode::Beta:
+            newText = lastWeeks ? "beta: " + daysLeft (status.daysLeft) : juce::String (kTagline);
+            tip = "This beta is free, all of it, until " + status.lastDay + ".";
+            break;
+        case Licence::Mode::BetaOver:
+            newText = "beta over: get the new one";
+            tip = "This beta ended on " + status.lastDay + ". Click to get the new version.";
+            break;
     }
     if (newText != text || status.mode != mode)
     {
         text = newText;
         mode = status.mode;
+        pill = lastWeeks || mode == Licence::Mode::Trial || mode == Licence::Mode::TrialOver || mode == Licence::Mode::BetaOver;
         setTooltip (tip);
         repaint();
     }
@@ -69,7 +79,6 @@ void LicenceChip::update (const Licence::Status& status)
 
 void LicenceChip::paintButton (juce::Graphics& g, bool isMouseOver, bool isButtonDown)
 {
-    const bool pill = mode == Licence::Mode::Trial || mode == Licence::Mode::TrialOver;
     if (! pill)
     {
         // A little smaller if that's what it takes to fit.
@@ -92,7 +101,8 @@ void LicenceChip::paintButton (juce::Graphics& g, bool isMouseOver, bool isButto
     shadow.applyTransform (juce::AffineTransform::translation (1.5f, 2.5f));
     g.setColour (palette::ink.withAlpha (0.14f));
     g.fillPath (shadow);
-    const auto fill = mode == Licence::Mode::Trial ? palette::butter : palette::coral.brighter (0.35f);
+    const bool over = mode == Licence::Mode::TrialOver || mode == Licence::Mode::BetaOver;
+    const auto fill = over ? palette::coral.brighter (0.35f) : palette::butter;
     scribble (g, shape, isMouseOver ? fill.brighter (0.25f) : fill, 0.6f, 61, 1.6f, palette::ink, false);
     g.setColour (palette::ink);
     g.setFont (font);
@@ -140,6 +150,8 @@ juce::String LicencePanel::title() const
         case Licence::Mode::Licensed: return "it's yours!";
         case Licence::Mode::TrialOver: return "your free trial is over";
         case Licence::Mode::Trial: return daysLeft (status.daysLeft) + " to play";
+        case Licence::Mode::Beta: return "you've got the beta";
+        case Licence::Mode::BetaOver: return "this beta is over";
         case Licence::Mode::Open:
         case Licence::Mode::Fresh: break;
     }
@@ -155,11 +167,14 @@ juce::String LicencePanel::story() const
                                                                    : "Overgrown is unlocked on this Mac.")
                  + juce::String (" It works offline, for good.");
         case Licence::Mode::TrialOver:
+        case Licence::Mode::BetaOver:
             return status.locked ? "The garden is asleep. Your own sound still goes through untouched, so your projects keep working."
                                  : "The garden plays on until you close your DAW. After that only your own sound goes through, "
                                    "so your projects keep working.";
         case Licence::Mode::Trial:
             return "Everything is open until then. Afterwards only your own sound goes through, so your projects keep working.";
+        case Licence::Mode::Beta:
+            return "It's free, all of it, until " + status.lastDay + ". Afterwards only your own sound goes through, so your projects keep working.";
         case Licence::Mode::Open:
         case Licence::Mode::Fresh: break;
     }
@@ -168,6 +183,10 @@ juce::String LicencePanel::story() const
 
 juce::String LicencePanel::smallPrint() const
 {
+    if (status.mode == Licence::Mode::Beta)
+        return "when a newer version is out, a green button at the top says so.";
+    if (status.mode == Licence::Mode::BetaOver)
+        return "install the new version over this one. your projects stay as they are.";
     if (status.message.isNotEmpty())
         return status.message;
     if (status.mode == Licence::Mode::Licensed)
@@ -183,11 +202,15 @@ void LicencePanel::update()
     status = licence.getStatus();
 
     const bool licensed = status.mode == Licence::Mode::Licensed;
+    const bool beta = status.mode == Licence::Mode::Beta || status.mode == Licence::Mode::BetaOver;
     const bool canUpgrade = licensed && status.edition == Licence::Edition::Classic;
-    buyButton.setButtonText (canUpgrade ? "get the Generative Edition" : "buy Overgrown");
+    buyButton.setButtonText (status.mode == Licence::Mode::Beta ? "see the website"
+                             : beta                             ? "get the new version"
+                             : canUpgrade                       ? "get the Generative Edition"
+                                                                : "buy Overgrown");
     buyButton.setVisible (! licensed || canUpgrade);
     keyButton.setButtonText (canUseStoredKey() ? "unlock with my key" : "paste my key");
-    keyButton.setVisible (! licensed || canUpgrade);
+    keyButton.setVisible (! beta && (! licensed || canUpgrade));
     unlinkButton.setVisible (licensed);
     keyButton.setEnabled (! status.busy);
     unlinkButton.setEnabled (! status.busy);

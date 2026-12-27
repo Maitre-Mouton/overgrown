@@ -166,6 +166,45 @@ void testOpenBuild()
    #endif
 }
 
+void testBetaWithALastDay()
+{
+    section ("A free beta with a last day");
+    Computer mac;
+    const auto load = [&mac] (const char* lastDay = "2027-06-30")
+    {
+        Licence::Options o;
+        o.betaEnds = lastDay;
+        o.file = mac.file();
+        mac.server = std::make_shared<FakeServer>();
+        o.transport = mac.server;
+        o.now = [&mac] { return mac.time.load(); };
+        return std::make_unique<Licence> (o);
+    };
+    const auto travelTo = [&mac] (const char* moment) { mac.time = juce::Time::fromISO8601 (moment).toMilliseconds(); };
+
+    travelTo ("2026-12-27T12:00:00Z");
+    auto licence = load();
+    licence->editorOpened();
+    auto s = licence->getStatus();
+    check (s.mode == Mode::Beta && ! s.locked && licence->aiAllowed(), "everything is open");
+    check (s.lastDay == "30 June 2027" && std::abs (s.daysLeft - 185.5) < 0.01, "until " + s.lastDay + ", in " + juce::String (s.daysLeft, 1) + " days");
+
+    travelTo ("2027-06-30T23:59:00Z");
+    licence = load();
+    check (licence->getStatus().mode == Mode::Beta && ! licence->isLocked(), "still open on the last evening");
+    travelTo ("2027-07-01T00:01:00Z");
+    licence->refresh();
+    licence->editorOpened();
+    check (licence->getStatus().mode == Mode::BetaOver && ! licence->isLocked(), "it ends that night, but not in the middle of a session");
+    licence = load();
+    check (licence->getStatus().mode == Mode::BetaOver && licence->isLocked(), "asleep the next time the plugin is loaded");
+
+    licence->activate (kKey);
+    licence->deactivate();
+    check (! mac.file().exists() && mac.server->count() == 0, "nothing is written to the disk, nothing is sent");
+    check (load ("")->getStatus().mode == Mode::Open && load ("someday")->getStatus().mode == Mode::Open, "without a date it never ends");
+}
+
 void testTrial()
 {
     section ("Trial");
@@ -616,6 +655,7 @@ void testLive()
 int main (int argc, char* argv[])
 {
     testOpenBuild();
+    testBetaWithALastDay();
     testTrial();
     testUnlocking();
     testRefusals();

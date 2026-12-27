@@ -6,7 +6,7 @@
 
 #include <functional>
 
-/** In the header, where the tagline goes: how much of the trial is left. Click it for the LicencePanel. */
+/** In the header, where the tagline goes: how much of the trial, or of the beta, is left. Click it for the LicencePanel. */
 class LicenceChip : public juce::Button
 {
 public:
@@ -20,10 +20,12 @@ public:
 private:
     overgrow::Licence::Mode mode = overgrow::Licence::Mode::Fresh;
     juce::String text;
+    bool pill = false; // it has something to say
 };
 
 /**
-    A paper card over the plugin: how the trial is going, buying, and unlocking with a key.
+    A paper card over the plugin: how the trial is going, buying, and unlocking with a key. For a beta
+    with a last day: when that is, and where the next version will be.
 
     There is nothing to type. Most hosts keep the keyboard to themselves (the space bar has to stay
     "play"), so the key is read from the clipboard.

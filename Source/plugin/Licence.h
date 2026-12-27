@@ -27,7 +27,8 @@ namespace overgrow
       - The only things sent are the key and the version of macOS, so buyers can tell their Macs apart.
 
     Built with OVERGROW_LICENSING=OFF (betas, tests) it is always Open, and touches neither the disk
-    nor the network.
+    nor the network. A beta built with OVERGROW_BETA_ENDS has a last day instead: it is open until then,
+    and ends the way a trial does.
 
     Keys are sold and checked by Polar (https://polar.sh/docs/features/benefits/license-keys). Its
     customer-portal endpoints need no token, so there is no secret in the plugin.
@@ -44,7 +45,9 @@ public:
         Fresh,     // the window was never opened: the trial hasn't started
         Trial,
         TrialOver,
-        Licensed
+        Licensed,
+        Beta,      // free until its last day
+        BetaOver
     };
 
     enum class Edition { Classic, Generative };
@@ -53,7 +56,8 @@ public:
     {
         Mode mode = Mode::Open;
         Edition edition = Edition::Classic; // what the key unlocks (Licensed)
-        double daysLeft = 0.0;              // Trial
+        double daysLeft = 0.0;              // Trial, Beta
+        juce::String lastDay;               // Beta, BetaOver: "30 June 2027"
         bool locked = false;                // only the original sound comes out
         bool busy = false;                  // asking the key server
         juce::String message;               // how the last request went, in words for the user
@@ -83,7 +87,8 @@ public:
         juce::String server;                            // "https://api.polar.sh"
         juce::String organisation;                      // Polar organization id
         juce::String classicBenefit, generativeBenefit; // Polar ids of the two licence key benefits
-        juce::String buyUrl;
+        juce::String buyUrl;                            // for a beta: where the next version will be
+        juce::String betaEnds;                          // last day of a free beta, "2027-06-30". Empty = none
 
         // Left empty except in tests:
         juce::File file;                          // default: defaultFile()
@@ -159,6 +164,7 @@ private:
     juce::String seal (const juce::StringArray& fields) const;
 
     Options options_;
+    juce::int64 betaEnd_ = 0; // when the beta's last day is over; 0 = it never is
     mutable std::mutex mutex_;
     Record record_;
     juce::Time fileTime_;

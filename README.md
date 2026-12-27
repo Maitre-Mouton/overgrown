@@ -450,10 +450,14 @@ Configure options:
 - `-DOVERGROW_LICENSING=ON`: the version that is sold, a 7-day trial and then a
   licence key. Off by default: everything is unlocked. It needs the shop's ids,
   see the top of `CMakeLists.txt`.
+- `-DOVERGROW_BETA_ENDS=2027-06-30`: the last day of a free beta. After it, the
+  next time the plugin is loaded, only the original sound comes out and a card
+  leads to the next version (`-DOVERGROW_UPDATE_PAGE=https://...`). A beta counts
+  the days in its last month. Off by default: it never ends.
 - `-DOVERGROW_UPDATE_URL=https://.../version.json`: where the site's
   [`version.json`](site/version.json) is. The plugin reads it when its window
   opens (then once a day while the DAW stays open), and shows a button if a newer
-  version is out. Off by default. The betas read GitHub's list of releases
+  version is out. Off by default. The builds GitHub makes read its list of releases
   instead, see the [workflow](.github/workflows/mac-installer.yml).
 - `-DOVERGROW_STARTER_DIR=/path/to/sounds`: other built-in sounds. Outside macOS,
   JUCE can't read the kit's `.m4a` files: point this at a `.wav` copy.
@@ -488,11 +492,28 @@ somebody turning up the flower, then the cloud. The film on the site is the
    [GitHub](.github/workflows/mac-installer.yml) builds it, runs the tests,
    `auval` and [pluginval](https://github.com/Tracktion/pluginval) (on the Intel
    half too), and keeps the installer with the run, under Artifacts.
-2. Try it in a DAW, then put it where people download it. A beta is a release on
-   GitHub tagged like `v0.3.0-beta`: everyone who has an older beta sees a button
-   the next time they open the plugin, so upload the installer before publishing.
-3. For the version that is sold, the button comes last: set the same version in
-   `site/version.json` and put the site online.
+2. Build the installer for the site, with the site's address and, for a beta, its
+   last day. The site's questions name the same day:
+
+   ```bash
+   cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release \
+     "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" -DOVERGROW_BETA_ENDS=2027-06-30 \
+     -DOVERGROW_UPDATE_URL=https://the.address/version.json \
+     -DOVERGROW_UPDATE_PAGE=https://the.address/
+   cmake --build build-release && tools/make_installer.sh
+   ```
+3. Try it in a DAW. Then set the version in `site/version.json` and in `BETA`
+   (`site/main.js`), and make the site:
+
+   ```bash
+   python3 tools/make_site.py https://the.address dist/Overgrown-0.3.0-beta-mac.dmg
+   ```
+
+   `dist/site/` is the folder to put online. Everyone who has an older version sees
+   a button the next time they open the plugin.
+
+The shop is closed while `CHECKOUT` is empty in `site/shop.js`: `make_site.py` then
+leaves out the prices, the "buy" buttons and that file.
 
 ## Architecture
 

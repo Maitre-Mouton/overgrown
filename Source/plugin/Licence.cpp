@@ -93,6 +93,9 @@ Licence::Options Licence::Options::fromBuild()
     o.classicBenefit = OVERGROW_POLAR_CLASSIC;
     o.generativeBenefit = OVERGROW_POLAR_GENERATIVE;
     o.buyUrl = OVERGROW_BUY_URL;
+    o.betaEnds = OVERGROW_BETA_ENDS;
+    if (o.betaEnds.isNotEmpty())
+        o.buyUrl = OVERGROW_UPDATE_PAGE;
     return o;
 }
 
@@ -135,7 +138,13 @@ juce::String Licence::findKey (const juce::String& text)
 Licence::Licence (Options options) : options_ (std::move (options))
 {
     if (! options_.enabled)
+    {
+        if (const auto lastDay = juce::Time::fromISO8601 (options_.betaEnds).toMilliseconds(); lastDay > 0)
+            betaEnd_ = lastDay + kDay;
+        const std::scoped_lock lock (mutex_);
+        publish (true);
         return;
+    }
 
     if (options_.file == juce::File())
         options_.file = defaultFile();
@@ -167,6 +176,8 @@ juce::int64 Licence::now() const
 
 Licence::Mode Licence::mode() const
 {
+    if (betaEnd_ != 0)
+        return now() < betaEnd_ ? Mode::Beta : Mode::BetaOver;
     if (! options_.enabled)
         return Mode::Open;
     if (record_.licensed)
@@ -180,7 +191,7 @@ Licence::Mode Licence::mode() const
 void Licence::publish (bool mayLock)
 {
     const auto m = mode();
-    if (m != Mode::TrialOver)
+    if (m != Mode::TrialOver && m != Mode::BetaOver)
         locked_.store (false);
     else if (mayLock)
         locked_.store (true);
@@ -195,6 +206,11 @@ Licence::Status Licence::getStatus() const
     s.edition = record_.edition;
     if (s.mode == Mode::Trial)
         s.daysLeft = options_.trialDays - static_cast<double> (std::max (now(), record_.lastSeen) - record_.trialStart) / static_cast<double> (kDay);
+    if (s.mode == Mode::Beta)
+        s.daysLeft = static_cast<double> (betaEnd_ - now()) / static_cast<double> (kDay);
+    if (betaEnd_ != 0)
+        s.lastDay = juce::String (options_.betaEnds.substring (8, 10).getIntValue()) + " "
+                  + juce::Time::getMonthName (options_.betaEnds.substring (5, 7).getIntValue() - 1, false) + " " + options_.betaEnds.substring (0, 4);
     s.locked = isLocked();
     s.busy = busy_;
     s.message = message_;

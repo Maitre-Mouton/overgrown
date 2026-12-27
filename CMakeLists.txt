@@ -37,6 +37,17 @@ if(OVERGROW_LICENSING)
         endif()
     endforeach()
 endif()
+# A free beta can have a last day. After it only the original sound comes out, like at the end of a trial, and the plugin
+# leads to the next version, so nobody keeps the whole thing for free. Empty: it never ends.
+set(OVERGROW_BETA_ENDS "" CACHE STRING "Last day of a free beta, like 2027-06-30")
+if(OVERGROW_BETA_ENDS)
+    if(NOT OVERGROW_BETA_ENDS MATCHES "^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$")
+        message(FATAL_ERROR "OVERGROW_BETA_ENDS is a day like 2027-06-30, not \"${OVERGROW_BETA_ENDS}\".")
+    endif()
+    if(OVERGROW_LICENSING OR NOT OVERGROW_UPDATE_PAGE)
+        message(FATAL_ERROR "OVERGROW_BETA_ENDS is for a free beta (OVERGROW_LICENSING off), and needs OVERGROW_UPDATE_PAGE: where the next version will be.")
+    endif()
+endif()
 set(OVERGROW_GENERATED_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated")
 configure_file(Source/plugin/LicenceConfig.h.in "${OVERGROW_GENERATED_DIR}/LicenceConfig.h" @ONLY)
 

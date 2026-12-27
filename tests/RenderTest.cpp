@@ -426,6 +426,43 @@ void testLicence (const juce::File& outDir, const juce::File& sounds, double sam
         r.render (&guitar, out, frames);
         check (wetPeak (out, 0, frames) > 0.01f, "trial: the garden plays (wet peak " + juce::String (wetPeak (out, 0, frames), 3) + ")");
     }
+    // A free beta with a last day: quiet at first, then it counts the days, then it ends like a trial does.
+    {
+        Licence::Options beta;
+        beta.betaEnds = "2027-06-30";
+        std::atomic<juce::int64> betaClock { clock.load() };
+        beta.now = [&betaClock] { return betaClock.load(); };
+        const auto open = [&] (const char* moment)
+        {
+            betaClock = juce::Time::fromISO8601 (moment).toMilliseconds();
+            return makePlugin (std::make_shared<Licence> (beta));
+        };
+        {
+            auto plugin = open ("2026-12-28T12:00:00Z");
+            std::unique_ptr<juce::AudioProcessorEditor> editor (plugin->createEditor());
+            check (panelOf (*editor) != nullptr && ! panelOf (*editor)->isVisible() && noticeOf (*editor)->isVisible() && ! coversSomething (*editor, noticeOf (*editor)),
+                   "beta: it opens as usual, with the button for a newer version");
+            shoot (*editor, "beta.png");
+            panelOf (*editor)->setVisible (true);
+            shoot (*editor, "beta_card.png");
+        }
+        {
+            auto plugin = open ("2027-06-20T12:00:00Z");
+            std::unique_ptr<juce::AudioProcessorEditor> editor (plugin->createEditor());
+            check (! coversSomething (*editor, noticeOf (*editor)), "beta, last weeks: the days left fit next to that button");
+            shoot (*editor, "beta_last_weeks.png");
+        }
+        {
+            auto plugin = open ("2027-07-02T12:00:00Z");
+            std::unique_ptr<juce::AudioProcessorEditor> editor (plugin->createEditor());
+            check (panelOf (*editor)->isVisible() && ! noticeOf (*editor)->isVisible(), "beta over: the card is there when the plugin opens");
+            shoot (*editor, "beta_over.png");
+            Renderer r (*plugin, blockSize);
+            r.render (&guitar, out, frames);
+            check (wetPeak (out, 0, frames) == 0.0f, "beta over: the original sound comes out bit for bit");
+        }
+    }
+
     clock += 8LL * 24 * 60 * 60 * 1000;
     {
         const auto licence = std::make_shared<Licence> (options);
