@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Overgrown: your sound, overgrown.</title>
 <meta name="description" content="Overgrown is a plugin that grows rain, birds, rivers and little wooden clicks around whatever you play, in your key. VST3 and AU for Mac.">
-<!-- What a chat shows when someone pastes the link. It has to be the site's full address: change both when it moves. -->
+<!-- What a chat shows when someone pastes the link. tools/make_site.py writes the site's full address in. -->
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://maitre-mouton.github.io/overgrown/">
+<meta property="og:url" content="">
 <meta property="og:title" content="Overgrown">
 <meta property="og:description" content="Grows rain, birds and rivers around whatever you play. A plugin for Mac, VST3 and AU.">
-<meta property="og:image" content="https://maitre-mouton.github.io/overgrown/img/share.jpg">
+<meta property="og:image" content="img/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -216,8 +216,9 @@
   <details class="card if-open"><summary>What's the difference between the two editions?</summary>
     <p>Overgrown plays its built-in sounds (or your own). The Generative Edition also runs an AI model on your Mac that keeps
       making new ones while you play, so you never run out.</p></details>
-  <details class="card if-closed"><summary>Is it free?</summary>
-    <p>The beta is, all of it. The finished version will be paid, with a free trial.</p></details>
+  <details class="card if-closed"><summary>Is the beta free?</summary>
+    <p>Yes, all of it, until 30 June 2027. After that your own sound still goes through, so nothing breaks in your
+      projects. The garden just falls asleep until you get the next version.</p></details>
   <details class="card if-open"><summary>Can I try it first?</summary>
     <p>Yes, all of it, free for 7 days. The 7 days start when you first open it. After that your own sound still goes
       through, so nothing breaks in your projects. The garden just falls asleep until you add your key.</p></details>
@@ -250,8 +251,8 @@
 
 </main>
 
-<!-- The edition chooser: opened by every "buy" button (main.js), once the shop is open. Prices are here; checkout and
-     download links are in main.js.
+<!-- The edition chooser: opened by every "buy" button (shop.js), once the shop is open. Prices are here; checkout and
+     download links are in shop.js.
      Demo videos: put them in site/videos/ and set data-video on each card's .media, e.g. data-video="videos/overgrown.mp4".
      They play when the card is hovered (tapped on a phone). -->
 <dialog id="buy" class="chooser" aria-labelledby="chooser-title">
@@ -300,10 +301,11 @@
 </dialog>
 
 <footer class="foot">
-  <p>made by Jade<span class="if-closed"> &middot; <a href="https://github.com/Maitre-Mouton/overgrown">GitHub</a></span></p>
+  <p>made by Jade</p>
   <p class="small">Powered by Stability AI &middot; Built with JUCE &middot; VST is a trademark of Steinberg Media Technologies GmbH</p>
 </footer>
 
 <script src="main.js"></script>
+<script src="shop.js"></script>
 </body>
 </html>
