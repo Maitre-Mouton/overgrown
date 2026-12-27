@@ -1203,37 +1203,49 @@ int main (int argc, char* argv[])
         std::printf ("\nGenerator daemon: skipped (run generator/setup_generator.sh to install it)\n");
     }
 
-    // --- The installer's runtime (its own Python and daemon, fake backend) ------------------
-    if (const auto runtime = overgrow::GeneratorSource::installedRuntime(); runtime != juce::File())
+    // --- The installer's runtime (its own Python and daemon) ----------------------------------
+    // OVERGROW_TEST_RUNTIME=<folder> checks a runtime that isn't installed, before it goes into an installer.
+    // If the model is in it, the sounds are real ones; otherwise, and for an installed runtime, the backend is fake.
+    const auto toCheck = juce::SystemStats::getEnvironmentVariable ("OVERGROW_TEST_RUNTIME", {});
+    const auto runtime = toCheck.isNotEmpty() ? juce::File::getCurrentWorkingDirectory().getChildFile (toCheck)
+                                              : overgrow::GeneratorSource::installedRuntime();
+    if (runtime != juce::File())
     {
-        std::printf ("\nInstalled AI runtime (%s, fake backend)\n", runtime.getFullPathName().toRawUTF8());
+        const bool realModel = toCheck.isNotEmpty() && runtime.getChildFile ("hf-cache").isDirectory();
+        std::printf ("\nAI runtime (%s, %s)\n", runtime.getFullPathName().toRawUTF8(), realModel ? "real model" : "fake backend");
         const auto dataRoot = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("overgrow_render_test_runtime");
         dataRoot.deleteRecursively(); // the plugin must create its data folder itself
         ::setenv ("OVERGROW_GENERATOR_ROOT", dataRoot.getFullPathName().toRawUTF8(), 1);
         ::setenv ("OVERGROW_GENERATOR_RUNTIME", runtime.getFullPathName().toRawUTF8(), 1);
+        ::setenv ("OVERGROW_GENERATOR_BACKEND", realModel ? "stable-audio" : "fake", 1);
 
         auto live = prepared();
         Renderer rl (*live, kBlock);
         const auto& tel = live->getTelemetry();
+        const auto received = [&tel] (int pool) { return tel.budgetedReceived[pool].load(); };
         setParam (*live, overgrow::params::kOvergrow, 0.7f);
-        const bool arrived = renderUntil (rl, true, 90.0, [&] { return tel.budgetedReceived[kShotPool].load() >= 4; });
+        const bool arrived = renderUntil (rl, true, realModel ? 300.0 : 90.0, [&] {
+            return received (kShotPool) >= 4 && (! realModel || (received (kBedPool) >= 1 && received (kCallPool) >= 1));
+        });
         check (dataRoot.getChildFile ("daemon.log").existsAsFile(), "playing started the runtime's generator");
-        check (arrived, "generated sounds arrived from the runtime (" + juce::String (tel.budgetedReceived[kShotPool].load()) + " one-shots)");
+        check (arrived, "generated sounds arrived from the runtime (" + juce::String (received (kShotPool)) + " one-shots, "
+                            + juce::String (received (kBedPool)) + " beds, " + juce::String (received (kCallPool)) + " calls)");
         live.reset();
 
         const auto daemonStatus = [&] { return juce::JSON::parse (dataRoot.getChildFile ("status.json")); };
         if (const int pid = static_cast<int> (daemonStatus()["pid"]); pid > 0)
             ::kill (pid, SIGTERM);
-        const auto stopBy = juce::Time::getMillisecondCounterHiRes() + 15000.0;
+        const auto stopBy = juce::Time::getMillisecondCounterHiRes() + (realModel ? 60000.0 : 15000.0); // it finishes its batch first
         while (daemonStatus()["state"].toString() != "stopped" && juce::Time::getMillisecondCounterHiRes() < stopBy)
             juce::Thread::sleep (100);
         check (daemonStatus()["state"].toString() == "stopped", "the runtime's generator stopped cleanly");
         ::unsetenv ("OVERGROW_GENERATOR_RUNTIME");
         ::setenv ("OVERGROW_GENERATOR_ROOT", genRoot.getFullPathName().toRawUTF8(), 1);
+        ::setenv ("OVERGROW_GENERATOR_BACKEND", "fake", 1);
     }
     else
     {
-        std::printf ("\nInstalled AI runtime: skipped (none installed)\n");
+        std::printf ("\nAI runtime: skipped (none installed, and OVERGROW_TEST_RUNTIME names none)\n");
     }
 
     std::printf ("\nReal-time safety\n");
