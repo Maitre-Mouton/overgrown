@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-shop="closed">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -27,8 +27,7 @@
   </filter>
 </svg>
 
-<a class="announce if-closed" data-beta>Overgrown 0.2 beta <span aria-hidden="true">&middot;</span> out now, free <span aria-hidden="true">&middot;</span> <b>get it &rarr;</b></a>
-<a class="announce if-open" href="#buy" data-buy>Overgrown is out <span aria-hidden="true">&middot;</span> launch price for a few weeks <span aria-hidden="true">&middot;</span> <b>get it &rarr;</b></a>
+<a class="announce" data-get>Overgrown is out <span aria-hidden="true">&middot;</span> free<span class="tips">, or pay what you want</span> <span aria-hidden="true">&middot;</span> <b>get it &rarr;</b></a>
 
 <header class="top">
   <div class="bar pill">
@@ -44,8 +43,7 @@
       <a href="#hear">listen</a>
       <a href="#inside">what's inside</a>
       <a href="#faq">questions</a>
-      <a class="btn btn-small btn-leaf if-closed" data-beta><span>free beta</span></a>
-      <a class="btn btn-small btn-leaf if-open" href="#buy" data-buy><span>buy</span></a>
+      <a class="btn btn-small btn-leaf" data-get><span>get it</span></a>
     </nav>
   </div>
 </header>
@@ -66,12 +64,10 @@
   <h1>your sound, overgrown.</h1>
   <p class="lead">A plugin that grows rain, birds, rivers and little wooden clicks around whatever you play. In your key.</p>
   <div class="ctas">
-    <a class="btn btn-leaf btn-big if-closed" data-beta><span>get the free beta &rarr;</span></a>
-    <a class="btn btn-leaf btn-big if-open" href="#buy" data-buy><span>buy overgrown &rarr;</span></a>
+    <a class="btn btn-leaf btn-big" data-get><span>get overgrown &rarr;</span></a>
   </div>
-  <p class="demo-link if-closed"><a href="#hear">or hear it first</a></p>
-  <p class="demo-link if-open"><a href="#buy" data-buy>or try it free for 7 days</a></p>
-  <p class="small">Mac &middot; VST3 &amp; AU<span class="if-closed"> &middot; 20 MB</span></p>
+  <p class="demo-link"><a href="#hear">or hear it first</a></p>
+  <p class="small">Free<span class="tips">, or pay what you want</span> &middot; Mac &middot; VST3 &amp; AU &middot; 20 MB</p>
 
   <figure class="shot">
     <span class="tape tape-pink" aria-hidden="true"></span>
@@ -198,114 +194,42 @@
 
 <section class="outro" aria-labelledby="outro-title">
   <h2 id="outro-title">your sound, overgrown.</h2>
-  <a class="btn btn-leaf btn-big if-closed" data-beta><span>get the free beta &rarr;</span></a>
-  <a class="btn btn-leaf btn-big if-open" href="#buy" data-buy><span>buy overgrown &rarr;</span></a>
-  <p class="small if-closed">Mac &middot; VST3 &amp; AU</p>
-  <p class="small if-open">Free for 7 days &middot; Mac &middot; VST3 &amp; AU</p>
-  <!-- Shown once NEWSLETTER is filled in main.js. -->
-  <form class="letter" method="post" hidden>
-    <label for="letter-email">Want an email when something new grows?</label>
-    <div><input id="letter-email" type="email" required autocomplete="email" placeholder="you@example.com">
-    <button class="btn btn-small btn-butter"><span>tell me</span></button></div>
-    <p class="small">New versions and new sounds, once in a while. Unsubscribe whenever.</p>
-  </form>
+  <a class="btn btn-leaf btn-big" data-get><span>get overgrown &rarr;</span></a>
+  <p class="small">Free<span class="tips">, or pay what you want</span> &middot; Mac &middot; VST3 &amp; AU</p>
 </section>
 
 <section id="faq" class="faq" aria-labelledby="faq-title">
   <h2 id="faq-title">questions.</h2>
-  <details class="card if-open"><summary>What's the difference between the two editions?</summary>
-    <p>Overgrown plays its built-in sounds (or your own). The Generative Edition also runs an AI model on your Mac that keeps
-      making new ones while you play, so you never run out.</p></details>
-  <details class="card if-closed"><summary>Is the beta free?</summary>
-    <p>Yes, all of it, until 30 June 2027. After that your own sound still goes through, so nothing breaks in your
-      projects. The garden just falls asleep until you get the next version.</p></details>
-  <details class="card if-open"><summary>Can I try it first?</summary>
-    <p>Yes, all of it, free for 7 days. The 7 days start when you first open it. After that your own sound still goes
-      through, so nothing breaks in your projects. The garden just falls asleep until you add your key.</p></details>
-  <details class="card if-open"><summary>How do I unlock it?</summary>
-    <p>You get a key by email. Copy it, open Overgrown, click the yellow button at the top, then "paste my key". It works on
-      3 of your Macs.</p></details>
-  <!-- The plugin's "a new version is out" button leads here. -->
-  <details class="card if-open" id="updates"><summary>What about updates?</summary>
-    <p>Every 1.x update is free. When there's a new version, a green button shows up at the top of the plugin. Download it
-      again from your order email and run the installer. Your key and your projects stay as they are.</p></details>
+  <details class="card"><summary>Is it really free?</summary>
+    <p>Yes, all of it, and it doesn't run out.<span class="tips"> Type 0 and it's yours. If you want to put something in, thank
+      you, it helps me keep going.</span></p></details>
+  <details class="card"><summary>Is it open source?</summary>
+    <p>Yes. The code is on <a href="https://github.com/Maitre-Mouton/overgrown">GitHub</a>, under the AGPLv3. Read it, change
+      it, share it. If you share your own version, share its code too.</p></details>
   <details class="card"><summary>Which DAWs does it work in?</summary>
     <p>Anything that runs VST3 or AU: Ableton, Logic, FL Studio, Bitwig, Reaper, Cubase, GarageBand.</p></details>
   <details class="card"><summary>Does it change my sound?</summary>
     <p>No. Your track goes through untouched (unless you turn up Input Verb). Overgrown just adds around it.</p></details>
   <details class="card"><summary>How do I install it?</summary>
-    <p>Open the .dmg, run the installer, restart your DAW.<span class="if-closed"> The beta isn't signed by Apple yet, so macOS
-      will block it the first time: click Done, go to System Settings &rsaquo; Privacy &amp; Security, scroll down and click Open
-      Anyway.</span></p></details>
+    <p>Open the .dmg, run the installer, restart your DAW. It isn't signed by Apple, so macOS will
+      block it the first time: click Done, go to System Settings &rsaquo; Privacy &amp; Security, scroll down and click Open
+      Anyway.</p></details>
   <details class="card"><summary>Does it need the internet?</summary>
-    <p><span class="if-closed">No. Everything runs on your Mac. If you're online it checks if there's a new beta, and
-      that's it.</span><span class="if-open">Only once, to unlock it with your key.
-      Everything runs on your Mac, the AI in the Generative Edition too. If you're online it also checks if there's a new
-      version, and that's it.</span></p></details>
+    <p>No. Everything runs on your Mac. If you're online it checks if there's a new version, and that's it.</p></details>
   <details class="card"><summary>Is there AI in it?</summary>
     <p>The built-in sounds were made with Stable Audio Open Small, by Stability AI. It was trained on Creative Commons
       recordings from Freesound (plus the Free Music Archive for its audio codec). Overgrown only asks it for nature sounds,
-      never for music. Or load your own recordings and there's no AI at all.<span class="if-closed"> An edition that keeps
-      making new sounds on your Mac is on its way.</span></p></details>
+      never for music. Or load your own recordings and there's no AI at all. An edition that keeps making
+      new sounds on your Mac is on its way.</p></details>
 </section>
 
 </main>
 
-<!-- The edition chooser: opened by every "buy" button (shop.js), once the shop is open. Prices are here; checkout and
-     download links are in shop.js.
-     Demo videos: put them in site/videos/ and set data-video on each card's .media, e.g. data-video="videos/overgrown.mp4".
-     They play when the card is hovered (tapped on a phone). -->
-<dialog id="buy" class="chooser" aria-labelledby="chooser-title">
-  <button class="close" type="button" aria-label="Close" data-close>&times;</button>
-  <h2 id="chooser-title">pick your edition.</h2>
-  <div class="eds">
-    <article class="ed card">
-      <div class="media" data-video="videos/overgrown.mp4">
-        <img src="img/editor.jpg" width="920" height="730" alt="The Overgrown plugin window.">
-        <span class="watch" aria-hidden="true">&#9654; demo</span>
-      </div>
-      <div class="ed-body">
-        <h3>Overgrown</h3>
-        <p class="tagline">The plugin and its built-in sounds.</p>
-        <p class="price">&euro;19 <span class="later">launch price, then &euro;29</span></p>
-        <a class="btn btn-leaf btn-wide" data-checkout="overgrown"><span>buy</span></a>
-        <a class="btn btn-wide btn-ghost" data-trial="overgrown"><span>try it free for 7 days</span></a>
-        <ul class="ticks">
-          <li>29 sounds built in: rain, rivers, birds, frogs, little hits</li>
-          <li>Load your own folder of sounds</li>
-          <li>Apple Silicon and Intel, 20 MB</li>
-        </ul>
-      </div>
-    </article>
-    <article class="ed card edition-gold">
-      <span class="badge">&#10022; infinite sounds</span>
-      <div class="media" data-video="">
-        <img src="img/editor.jpg" width="920" height="730" alt="The Overgrown Generative Edition plugin window.">
-        <span class="watch" aria-hidden="true">&#9654; demo</span>
-      </div>
-      <div class="ed-body">
-        <h3>Generative Edition</h3>
-        <p class="tagline">Endless new sounds, made on your Mac.</p>
-        <p class="price">&euro;29 <span class="later">launch price, then &euro;39</span></p>
-        <a class="btn btn-gold btn-wide" data-checkout="generative"><span>buy</span></a>
-        <a class="btn btn-wide btn-ghost" data-trial="generative"><span>try it free for 7 days</span></a>
-        <ul class="ticks">
-          <li>Everything in Overgrown</li>
-          <li>Stable Audio Open Small runs on your Mac and keeps making new sounds, offline</li>
-          <li>Apple Silicon (M1 and up), 1.2 GB</li>
-        </ul>
-      </div>
-    </article>
-  </div>
-  <p class="small center">macOS 12 or later &middot; VST3 &amp; AU &middot; Windows is coming</p>
-</dialog>
-
 <footer class="foot">
-  <p>made by Jade</p>
+  <p>made by Jade &middot; <a href="https://github.com/Maitre-Mouton/overgrown">source code</a></p>
   <p class="small">Powered by Stability AI &middot; Built with JUCE &middot; VST is a trademark of Steinberg Media Technologies GmbH</p>
 </footer>
 
 <script src="main.js"></script>
-<script src="shop.js"></script>
 </body>
 </html>

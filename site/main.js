@@ -1,18 +1,22 @@
 // Overgrown site: the before/after player, the sound garden and "fuck it up" mode.
 
-// ---- Links. ----
-// The free beta. tools/make_site.py puts the installer there.
-const BETA = "download/Overgrown-0.2.0-beta-mac.dmg";
-// Mailing list: the address its sign-up form posts to, and what it calls the email field. The form shows once it's filled.
-const NEWSLETTER = { action: "", field: "email_address" };
+// ---- Getting it. ----
+// The product on Gumroad: the download, the price (0 or more) and the emails all live there.
+const GUMROAD = "";
+// Whether people can pay if they want to. When it's off, set the price to 0 on Gumroad too: the page then only says "free".
+const TIPS = true;
 
-document.querySelectorAll("[data-beta]").forEach((link) => { link.href = BETA; });
-
-const letter = document.querySelector(".letter");
-if (NEWSLETTER.action) {
-  letter.action = NEWSLETTER.action;
-  letter.querySelector("input").name = NEWSLETTER.field;
-  letter.hidden = false;
+document.querySelectorAll("[data-get]").forEach((link) => {
+  if (GUMROAD) link.href = GUMROAD;
+  else link.setAttribute("aria-disabled", "true");
+});
+if (!TIPS) document.querySelectorAll(".tips").forEach((words) => words.remove());
+// Gumroad's own script opens it over the page, so nobody leaves. Without it, the link still works.
+if (GUMROAD) {
+  const script = document.createElement("script");
+  script.src = "https://gumroad.com/js/gumroad.js";
+  document.head.append(script);
+  document.querySelectorAll("[data-get]").forEach((link) => link.addEventListener("click", () => { stopCurrent(); stopHearing(); hushFilm(); }));
 }
 
 // ---- Sounds are fetched whole once their section gets close. Straight from their address they can only be

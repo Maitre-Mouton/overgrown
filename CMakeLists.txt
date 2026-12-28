@@ -18,9 +18,9 @@ option(OVERGROW_BUILD_STANDALONE "Also build a Standalone app (handy for quick t
 option(OVERGROW_COPY_PLUGINS "Copy the built VST3/AU into ~/Library/Audio/Plug-Ins after building" OFF)
 
 #==============================================================================
-# Trial and licence key (Source/plugin/Licence.h). Off, everything is unlocked for good: betas and tests.
-# On, it is the version that is sold, and it needs the ids of the Polar shop it is sold in.
-option(OVERGROW_LICENSING "Build the version that is sold: a free trial, then a licence key" OFF)
+# Trial and licence key (Source/plugin/Licence.h). Off, everything is unlocked for good: that is the Overgrown people download.
+# On, it needs the ids of the Polar shop its keys come from.
+option(OVERGROW_LICENSING "Build a version with a free trial, then a licence key" OFF)
 set(OVERGROW_TRIAL_DAYS 7 CACHE STRING "Length of the free trial, in days")
 set(OVERGROW_KEY_SERVER "https://api.polar.sh" CACHE STRING "Polar API (https://sandbox-api.polar.sh to try it with play money)")
 set(OVERGROW_POLAR_ORG "" CACHE STRING "Polar organization id")

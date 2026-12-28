@@ -1,8 +1,8 @@
 # Overgrown
 
-**Download:** the free beta for Mac is in
+**Download:** free for Mac, in
 [Releases](https://github.com/Maitre-Mouton/overgrown/releases).
-*(Formerly called Overgrow.)*
+*(Formerly called Overgrow.)* Open source, under the [AGPLv3](#license).
 
 - **Overgrown** (about 20 MB): VST3 + AU, Apple Silicon and Intel. Plays its
   built-in kit and your own sounds.
@@ -447,10 +447,10 @@ Configure options:
 - `-DOVERGROW_BUILD_TESTS=OFF`: skip the tests.
 - `-DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"`: universal binary.
 - `-DFETCHCONTENT_SOURCE_DIR_JUCE=/path/to/JUCE`: use a local JUCE checkout.
-- `-DOVERGROW_LICENSING=ON`: the version that is sold, a 7-day trial and then a
-  licence key. Off by default: everything is unlocked. It needs the shop's ids,
-  see the top of `CMakeLists.txt`.
-- `-DOVERGROW_BETA_ENDS=2027-06-30`: the last day of a free beta. After it, the
+- `-DOVERGROW_LICENSING=ON`: a 7-day trial and then a licence key. Overgrown is
+  free and doesn't use it. Off by default: everything is unlocked. It needs a
+  shop's ids, see the top of `CMakeLists.txt`.
+- `-DOVERGROW_BETA_ENDS=2027-06-30`: the last day of a test version. After it, the
   next time the plugin is loaded, only the original sound comes out and a card
   leads to the next version (`-DOVERGROW_UPDATE_PAGE=https://...`). A beta counts
   the days in its last month. Off by default: it never ends.
@@ -492,28 +492,28 @@ somebody turning up the flower, then the cloud. The film on the site is the
    [GitHub](.github/workflows/mac-installer.yml) builds it, runs the tests,
    `auval` and [pluginval](https://github.com/Tracktion/pluginval) (on the Intel
    half too), and keeps the installer with the run, under Artifacts.
-2. Build the installer for the site, with the site's address and, for a beta, its
-   last day. The site's questions name the same day:
+2. Build the installer, with the site's address:
 
    ```bash
    cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release \
-     "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" -DOVERGROW_BETA_ENDS=2027-06-30 \
+     "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" \
      -DOVERGROW_UPDATE_URL=https://the.address/version.json \
      -DOVERGROW_UPDATE_PAGE=https://the.address/
    cmake --build build-release && tools/make_installer.sh
    ```
-3. Try it in a DAW. Then set the version in `site/version.json` and in `BETA`
-   (`site/main.js`), and make the site:
+3. Try it in a DAW, then replace the file on Gumroad with it.
+4. Set the version in `site/version.json`, and make the site:
 
    ```bash
-   python3 tools/make_site.py https://the.address dist/Overgrown-0.3.0-beta-mac.dmg
+   python3 tools/make_site.py https://the.address
    ```
 
    `dist/site/` is the folder to put online. Everyone who has an older version sees
    a button the next time they open the plugin.
 
-The shop is closed while `CHECKOUT` is empty in `site/shop.js`: `make_site.py` then
-leaves out the prices, the "buy" buttons and that file.
+The "get overgrown" buttons open the product on Gumroad: its link is `GUMROAD`, at
+the top of `site/main.js`. With `TIPS` off, the site says "free" and nothing about
+paying.
 
 ## Architecture
 
@@ -695,3 +695,18 @@ The sound design follows techniques producers describe for the genre
 The `renders/` folder has before/after examples from earlier versions
 (v1-v5) of a random phrase, an Eb-major arpeggio and a guitar-harmonics
 phrase.
+
+## License
+
+Copyright (C) 2026 Jade ([Maitre-Mouton](https://github.com/Maitre-Mouton))
+
+Overgrown is free software, under the [GNU Affero General Public License v3.0](LICENSE).
+You can use it, change it and share it. If you share a version of yours, share its
+code under the same license. It comes with no warranty.
+
+Not covered by it:
+
+- [JUCE](https://juce.com), used under its own AGPLv3 option.
+- Stable Audio Open Small, the AI model. It isn't in this repository, and has its
+  own license: the [Stability AI Community License](https://stability.ai/community-license-agreement).
+- Comic Neue, the site's font, under the [SIL Open Font License](site/fonts/OFL.txt).

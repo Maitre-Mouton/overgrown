@@ -31,10 +31,10 @@ jobs:
 
       - name: Build
         run: |
-          # A beta hears about the next one from the list of releases, and has a last day.
+          # It hears about the next version from the list of releases.
           cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" \
             "-DOVERGROW_UPDATE_URL=https://api.github.com/repos/$GITHUB_REPOSITORY/releases?per_page=1" \
-            "-DOVERGROW_UPDATE_PAGE=https://github.com/$GITHUB_REPOSITORY/releases" -DOVERGROW_BETA_ENDS=2027-06-30
+            "-DOVERGROW_UPDATE_PAGE=https://github.com/$GITHUB_REPOSITORY/releases"
           cmake --build build-release -j "$(sysctl -n hw.logicalcpu)" --target \
             Overgrow_VST3 Overgrow_AU overgrow_core_tests overgrow_licence_tests overgrow_render_test
 
